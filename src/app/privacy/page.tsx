@@ -8,6 +8,8 @@ import {
   privacy190State,
   privacy1100State,
   PRIVACY_1100_EFFECTIVE_DATE,
+  privacy1110State,
+  PRIVACY_1110_EFFECTIVE_DATE,
 } from "@/lib/legal-change";
 
 export const metadata: Metadata = { title: "개인정보처리방침 · Orbit42" };
@@ -24,8 +26,13 @@ export default function PrivacyPage() {
   // 1.10.0 개정(글·사진): 안내 기간에는 위 안내만, 시행일부터 새 문장
   const change1100 = privacy1100State();
   const v1100 = change1100 === "effective";
+  // 1.11.0 개정(로그인 보안 기록, 명함의 Google 연락처·Drive): 안내 기간에는 위 안내만, 시행일부터 새 문장
+  const change1110 = privacy1110State();
+  const v1110 = change1110 === "effective";
   const updated =
-    v1100 && PRIVACY_1100_EFFECTIVE_DATE
+    v1110 && PRIVACY_1110_EFFECTIVE_DATE
+      ? koDate(PRIVACY_1110_EFFECTIVE_DATE)
+      : v1100 && PRIVACY_1100_EFFECTIVE_DATE
       ? koDate(PRIVACY_1100_EFFECTIVE_DATE)
       : v190 && PRIVACY_190_EFFECTIVE_DATE
       ? koDate(PRIVACY_190_EFFECTIVE_DATE)
@@ -54,6 +61,18 @@ export default function PrivacyPage() {
         <p className="mt-2 text-sm text-charcoal-500">
           최종 업데이트: {updated}
         </p>
+        {change1110 === "notice" && PRIVACY_1110_EFFECTIVE_DATE && (
+          <div className="mt-6 rounded-xl border border-navy-400/40 bg-navy-400/10 p-4 text-sm text-charcoal-200">
+            <p className="font-semibold text-charcoal-100">
+              개인정보처리방침 변경 안내 — 시행일 {koDate(PRIVACY_1110_EFFECTIVE_DATE)}
+            </p>
+            <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-charcoal-500">
+              <li>Google 또는 Apple 로그인으로 이미 있는 계정에 들어간 경우, 계정을 지키기 위한 로그인 보안 기록(로그인 방법, 계정을 맞춘 기준, 시각, 이메일의 해시 값)을 90일 동안 보관한다는 내용을 더합니다.</li>
+              <li>Google 사용자 데이터(11절): 명함 기능을 쓰는 경우 접근하는 Google 연락처·Drive 데이터와 사용 목적, 서비스에 저장하지 않는 것, 연결 해제 시 처리를 더하고, 처리 위탁 표의 Google 행에 Contacts·Drive API(명함)를 더합니다.</li>
+            </ul>
+            <p className="mt-2 text-xs text-charcoal-400">시행일 전까지는 아래 지금의 방침이 적용됩니다.</p>
+          </div>
+        )}
         {change1100 === "notice" && PRIVACY_1100_EFFECTIVE_DATE && (
           <div className="mt-6 rounded-xl border border-navy-400/40 bg-navy-400/10 p-4 text-sm text-charcoal-200">
             <p className="font-semibold text-charcoal-100">
@@ -114,6 +133,12 @@ export default function PrivacyPage() {
             <SubHead>나. 서비스 이용 시 자동 수집</SubHead>
             <List>
               <li>접속 IP, 브라우저/기기 정보, 쿠키, 접속 시각</li>
+              {v1110 && (
+                <li>
+                  Google·Apple 로그인 보안 기록: 로그인 방법, 계정을 맞춘 기준, 시각, 이메일의
+                  해시 값(3항의 기간 동안)
+                </li>
+              )}
               <li>이용자가 입력·업로드한 프로필, 관심사, 경력·학력</li>
               <li>
                 이용자가 생성한 콘텐츠: 캘린더 이벤트, 타임슬롯, 서비스 메뉴,
@@ -205,6 +230,15 @@ export default function PrivacyPage() {
                     저장하지 않습니다. 서비스 운영을 위해 호스팅 업체(Vercel, Supabase)의
                     접속 기록에 남으며, 업체의 보관 정책에 따라 최대 7일 뒤 자동으로
                     삭제됩니다.
+                    {v1110 && (
+                      <>
+                        {" "}다만 Google 또는 Apple 로그인으로 이미 있는 계정에 들어간 경우, 계정을
+                        지키기 위해 로그인 방법(Google·Apple), 계정을 맞춘 기준(이메일 또는 Apple
+                        식별자), 시각, 그리고 이메일을 되돌릴 수 없게 바꾼 값을 서비스 데이터베이스에
+                        90일 동안 보관한 뒤 자동으로 삭제합니다. 이 기록에는 IP·기기 정보를 남기지
+                        않습니다.
+                      </>
+                    )}
                   </li>
                   <li>
                     예약 기록: 회사는 호스트와 게스트 사이의 결제를 중개하지 않습니다.
@@ -322,7 +356,7 @@ export default function PrivacyPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-charcoal-800/40 text-charcoal-300">
-                  {(effective ? PROCESSORS_NEW : PROCESSORS_OLD).map(([who, work, country]) => (
+                  {(effective ? (v1110 ? PROCESSORS_1110 : PROCESSORS_NEW) : PROCESSORS_OLD).map(([who, work, country]) => (
                     <tr key={who}>
                       <Td>{who}</Td>
                       <Td>{work}</Td>
@@ -478,6 +512,13 @@ export default function PrivacyPage() {
                 사진. Google 캘린더 연결 시(권한: calendar.calendarlist.readonly,
                 calendar.events) 이용자 본인 캘린더의 목록과 일정(제목·시각·장소·참석자
                 {v190 ? "·설명" : ""}).
+                {v1110 && (
+                  <>
+                    {" "}명함 기능을 쓰는 경우(권한: contacts, drive.file) 이용자 본인의 Google
+                    연락처(같은 사람을 찾기 위한 이름·전화·이메일·회사)와, Orbit42가 이용자의
+                    Google Drive에 만든 &lsquo;Orbit42 명함&rsquo; 폴더의 파일.
+                  </>
+                )}
               </li>
               <li>
                 <b>사용 목적</b>: 캘린더 화면에 일정을 표시하고, 다른 사람이 예약할 수
@@ -508,6 +549,14 @@ export default function PrivacyPage() {
                     Google 일정 식별자만 저장합니다.
                   </>
                 )}
+                {v1110 && (
+                  <>
+                    {" "}이용자가 찍은 명함을 이용자 본인의 Google 연락처에 새로 저장하거나 기존
+                    연락처에 합치고, 명함 사진을 이용자 본인의 Google Drive에 보관합니다. 명함의
+                    글자는 휴대폰 안에서 읽으며, 명함 사진·글자와 연락처 내용은 서비스에 저장하지
+                    않고 Google로 전달만 합니다.
+                  </>
+                )}
               </li>
               <li>
                 <b>공유</b>: Google 사용자 데이터를 제3자에게 판매하거나 제공하지
@@ -528,6 +577,13 @@ export default function PrivacyPage() {
                 데이터를 즉시 삭제합니다. 이용자는 Google 계정의 보안 설정
                 (myaccount.google.com/permissions)에서도 언제든 권한을 회수할 수
                 있습니다.
+                {v1110 && (
+                  <>
+                    {" "}명함 연결을 해제하면 명함용 토큰을 삭제하고 Google에 권한 회수를
+                    요청합니다. 이미 저장한 연락처와 Drive 파일은 이용자의 Google 계정에 남으며
+                    이용자가 직접 지울 수 있습니다.
+                  </>
+                )}
               </li>
             </List>
             <p className="mt-3 rounded-lg bg-charcoal-800/40 px-3 py-2 text-xs">
@@ -549,6 +605,14 @@ export default function PrivacyPage() {
                 calendar.calendarlist.readonly, calendar.events): the user&apos;s own
                 calendar list and events (title, time, location, attendees
                 {v190 ? ", description" : ""}).
+                {v1110 && (
+                  <>
+                    {" "}When the user uses the business card feature (scopes: contacts,
+                    drive.file): the user&apos;s own Google Contacts (name, phone, email and
+                    company, to find the same person) and the files in the &ldquo;Orbit42
+                    명함&rdquo; folder that Orbit42 created in the user&apos;s Google Drive.
+                  </>
+                )}
               </p>
               <p>
                 <b>Data use.</b> To display the user&apos;s events in Orbit42, compute
@@ -584,6 +648,15 @@ export default function PrivacyPage() {
                     To-do and follow-up links store only the Google event ID.
                   </>
                 )}
+                {v1110 && (
+                  <>
+                    {" "}A business card the user scans is saved as a new contact or merged
+                    into an existing contact in the user&apos;s own Google Contacts, and the
+                    card photo is kept in the user&apos;s own Google Drive. The text on the card
+                    is read on the phone; card photos, card text and contact details are not
+                    stored by Orbit42 and are only passed to Google.
+                  </>
+                )}
               </p>
               <p>
                 <b>Data sharing.</b> We do not sell or transfer Google user data to
@@ -604,6 +677,13 @@ export default function PrivacyPage() {
                 revokes access with Google; deleting the account deletes all related
                 data immediately. Users can also revoke access anytime at
                 myaccount.google.com/permissions.
+                {v1110 && (
+                  <>
+                    {" "}Disconnecting the business card feature deletes its token and
+                    revokes access with Google. Contacts and Drive files already saved stay
+                    in the user&apos;s Google account, where the user can delete them.
+                  </>
+                )}
               </p>
               <p className="rounded-lg bg-charcoal-800/40 px-3 py-2 text-xs">
                 Orbit42&apos;s use and transfer to any other app of information received
@@ -660,6 +740,12 @@ export default function PrivacyPage() {
                   기간 추가, 공개 정보에 글과 사진 추가, 국외 이전 항목(Supabase)에 글과 사진 추가
                 </li>
               )}
+              {v1110 && PRIVACY_1110_EFFECTIVE_DATE && (
+                <li>
+                  {PRIVACY_1110_EFFECTIVE_DATE}: Google·Apple 로그인 보안 기록 보관(90일) 추가, 명함
+                  기능의 Google 연락처·Drive 처리 추가
+                </li>
+              )}
             </List>
           </Section>
         </div>
@@ -683,6 +769,11 @@ const PROCESSORS_NEW: [string, string, string][] = [
   ["Google LLC", "OAuth 로그인, Calendar API 연동", "미국"],
   ["Apple Inc.", "Apple 계정 로그인(Sign in with Apple), 앱 푸시 알림 전달(APNs)", "미국"],
 ];
+
+// 1.11.0 시행일부터 Google 행에 명함(Contacts·Drive API)을 더한다
+const PROCESSORS_1110: [string, string, string][] = PROCESSORS_NEW.map(([who, work, country]) =>
+  who === "Google LLC" ? [who, "OAuth 로그인, Calendar API 연동, Contacts·Drive API(명함)", country] : [who, work, country],
+);
 
 // 1.10.0 시행일부터 Supabase 이전 항목에 글과 사진을 적는다
 const SUPABASE_ITEMS_1100 =
