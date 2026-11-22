@@ -15,6 +15,8 @@ struct EditEventSheet: View {
     @State private var title: String
     @State private var memo: String
     @State private var allDay: Bool
+    /// 종일을 끌 때 시작·종료를 함께 정한 직후, start 의 onChange 가 종료를 한 번 더 옮기지 않게
+    @State private var suppressStartFollow = false
     @State private var start: Date
     @State private var end: Date
     @State private var selectedCalendarId: String?
@@ -280,7 +282,25 @@ struct EditEventSheet: View {
             } message: { _ in
                 Text(allWarning)
             }
+            .onChange(of: allDay) { wasAllDay, isAllDay in
+                // 종일을 끄면 0시~0시(길이 0)로 저장되던 것(1.11.0) — 새 일정과 같은 기본값으로 채운다:
+                // 그 날이 오늘이면 지금 다음 정시, 아니면 09:00 · 길이는 캘린더 설정(AppSettings.eventDuration). 사용자가 고칠 수 있다.
+                guard wasAllDay, !isAllDay else { return }
+                let calendar = CalendarViewModel.calendar
+                let day = calendar.startOfDay(for: start)
+                let hour = calendar.isDateInToday(day)
+                    ? min(calendar.component(.hour, from: Date()) + 1, 23)
+                    : 9
+                let newStart = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day) ?? start
+                if newStart != start {
+                    suppressStartFollow = true
+                    start = newStart
+                }
+                end = newStart.addingTimeInterval(AppSettings.shared.eventDuration.seconds)
+            }
             .onChange(of: start) { oldStart, newStart in
+                // 종일 끄기로 시작·종료를 함께 정했으면 이번 한 번은 따라가지 않는다
+                if suppressStartFollow { suppressStartFollow = false; return }
                 // 시작을 옮기면 종료도 같은 간격을 유지한 채 따라간다.
                 // (예전엔 뒤집힐 때만 보정해서, 09→14 로 옮기면 종료가 10:00 에
                 //  남아 매번 손으로 고쳐야 했다.)
