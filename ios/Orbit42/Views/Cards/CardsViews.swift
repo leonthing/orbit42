@@ -52,10 +52,20 @@ struct CardsHomeView: View {
                     .disabled(store.busy)
                     .accessibilityIdentifier("cardsConnect")
                 } footer: {
-                    Text("명함을 찍으면 Google 연락처에 저장해요. 권한은 연락처와, orbit42가 만든 Drive 파일뿐이에요. 명함 사진은 내 Drive 'Orbit42 명함' 폴더에만 두고 orbit42 서버에는 남기지 않아요.")
+                    Text("명함을 찍으면 이름·회사·연락처를 읽어 Google 연락처에 저장해 드려요. 연결할 때 요청하는 권한은 연락처, 그리고 orbit42가 만든 Drive 파일 두 가지예요. 명함 사진은 내 Drive 'Orbit42 명함' 폴더에만 저장되고, orbit42 서버에는 남지 않아요.")
                 }
             } else {
                 ProgressView()
+            }
+
+            // 빈 상태 — 연결했는데 이 기기에 저장한 명함이 아직 없을 때(데모 모드에서도 미리보기)
+            if undos.isEmpty && (counts["_cards"] ?? 0) == 0 && (store.status?.connected == true || Self.demoFiles() != nil) {
+                Section {
+                    Text("아직 저장한 명함이 없어요. 명함을 찍거나 사진을 고르시면, 저장하기 전에 읽은 내용을 먼저 확인하실 수 있어요.")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.secondaryText)
+                        .accessibilityIdentifier("cardsEmpty")
+                }
             }
 
             if !undos.isEmpty && store.status?.connected == true {

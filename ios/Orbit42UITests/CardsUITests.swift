@@ -30,6 +30,37 @@ final class CardsUITests: XCTestCase {
         gear.tap()
     }
 
+    /// 1.11.0 검수 캡처 — 일반 계정(진입점 없음) / 허용 계정(진입점·연결 전 안내·빈 상태 미리보기)
+    func test0_AccessCaptures() throws {
+        let other = launch(try XCTUnwrap(env["CARDS_B"]))
+        openSettings(other)
+        XCTAssertTrue(other.buttons["settings.google"].waitForExistence(timeout: 15))
+        sleep(3)
+        XCTAssertFalse(other.buttons["settings.cards"].exists, "허용 아닌 계정에 진입점이 보임")
+        shot(other, "b-settings-no-entry")
+        other.terminate()
+
+        let app = launch(try XCTUnwrap(env["CARDS_A"]))
+        openSettings(app)
+        XCTAssertTrue(app.buttons["settings.cards"].waitForExistence(timeout: 15), "허용 계정에 진입점 없음")
+        sleep(1)
+        shot(app, "a-settings-entry")
+        app.buttons["settings.cards"].tap()
+        XCTAssertTrue(app.buttons["cardsConnect"].waitForExistence(timeout: 15), "연결 버튼 없음")
+        sleep(1)
+        shot(app, "a-home-not-connected")
+        app.terminate()
+
+        // 빈 상태 — 구글 연결 없이 데모 모드(DEMO_CARD_FILES)로 미리보기
+        let demo = launch(try XCTUnwrap(env["CARDS_A"]), extra: ["DEMO_CARD_FILES": try XCTUnwrap(env["CARD_FILES"])])
+        openSettings(demo)
+        XCTAssertTrue(demo.buttons["settings.cards"].waitForExistence(timeout: 15))
+        demo.buttons["settings.cards"].tap()
+        XCTAssertTrue(demo.staticTexts["cardsEmpty"].waitForExistence(timeout: 15), "빈 상태 문구 없음")
+        sleep(1)
+        shot(demo, "a-home-empty-preview")
+    }
+
     func test1_EntryOnlyForAllowed() throws {
         let other = launch(try XCTUnwrap(env["CARDS_B"]))
         openSettings(other)
