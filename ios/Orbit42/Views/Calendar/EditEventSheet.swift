@@ -335,7 +335,9 @@ struct EditEventSheet: View {
             body.startAt = allDay ? APIDateParser.encodeDateOnly(start) : APIDateParser.encodeDateTime(start)
             body.endAt = allDay ? APIDateParser.encodeDateOnly(clampedEnd) : APIDateParser.encodeDateTime(clampedEnd)
         }
-        if allDay != event.allDay {
+        // 시간을 보낼 때는 종일 여부를 늘 함께 보낸다(1.11.0 #1) — 종일 일정의 날짜만 바꾸면 allDay 가 빠져
+        // 서버가 날짜만 온 것으로 추측해야 했다(11/21 33289b0 로 서버가 막아 둠). 앱이 직접 밝힌다.
+        if allDay != event.allDay || timeChanged {
             body.allDay = allDay
         }
 
