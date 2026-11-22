@@ -33,6 +33,12 @@ enum Theme {
         light: UIColor(red: 0x4F / 255, green: 0x46 / 255, blue: 0xE5 / 255, alpha: 1),
         dark: UIColor(red: 0x81 / 255, green: 0x8C / 255, blue: 0xF8 / 255, alpha: 1)
     )
+    /// 액센트 칩 바탕(1.11.0 2차, 11/22 PO) — 라이트는 예전 accent 15% 그대로, 다크만 #6366f1 10%.
+    /// 다크 15% 위 accentText 는 카드 위 4.34 라 모자랐다 → 10% 에서 카드 4.58·배경 5.24 (12% 는 4.496 으로 0.004 모자람).
+    static let accentChip = dynamic(
+        light: UIColor(red: 0x4F / 255, green: 0x46 / 255, blue: 0xE5 / 255, alpha: 0.15),
+        dark: UIColor(red: 0x63 / 255, green: 0x66 / 255, blue: 0xF1 / 255, alpha: 0.10)
+    )
     /// 완료 후 만족도 하트 (1.5.2) — 중요 일정의 체크 자리 별과 헷갈리지 않게 별 대신 하트, 시스템 분홍
     static let satisfaction = Color.pink
     /// 본문 텍스트 — 다크 흰색 / 라이트 진회색

@@ -1029,7 +1029,7 @@ struct EventDetailSheet: View {
                         .foregroundStyle(Theme.accentText)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(Theme.accent.opacity(0.15), in: Capsule())
+                        .background(Theme.accentChip, in: Capsule())
                 }
                 Label {
                     Text(dateTimeText)

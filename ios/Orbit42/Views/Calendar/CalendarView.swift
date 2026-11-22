@@ -1390,7 +1390,7 @@ private struct EventRow: View {
                                     .foregroundStyle(Theme.accentText)
                                     .padding(.horizontal, 6)
                                     .padding(.vertical, 2)
-                                    .background(Theme.accent.opacity(0.15), in: Capsule())
+                                    .background(Theme.accentChip, in: Capsule())
                             }
                         }
                         HStack(spacing: 6) {
@@ -1413,7 +1413,7 @@ private struct EventRow: View {
                                     .foregroundStyle(Theme.accentText)
                                     .padding(.horizontal, 6)
                                     .padding(.vertical, 2)
-                                    .background(Theme.accent.opacity(0.15), in: Capsule())
+                                    .background(Theme.accentChip, in: Capsule())
                             } else if let autoValueText {
                                 Text(autoValueText)
                                     .font(.caption2)

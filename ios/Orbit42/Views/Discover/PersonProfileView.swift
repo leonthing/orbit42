@@ -334,7 +334,7 @@ struct PersonProfileView: View {
                         .foregroundStyle(Theme.accentText)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
-                        .background(Theme.accent.opacity(0.15), in: Capsule())
+                        .background(Theme.accentChip, in: Capsule())
                 }
             }
         }
@@ -378,7 +378,7 @@ struct PersonProfileView: View {
                 .foregroundStyle(Theme.accentText)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
-                .background(Theme.accent.opacity(0.15), in: Capsule())
+                .background(Theme.accentChip, in: Capsule())
             }
         }
     }

@@ -645,7 +645,7 @@ struct AssetView: View {
                             .foregroundStyle(Theme.accentText)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)
-                            .background(Theme.accent.opacity(0.15), in: Capsule())
+                            .background(Theme.accentChip, in: Capsule())
                     }
                 }
             }
@@ -1004,7 +1004,7 @@ struct AssetView: View {
                             .foregroundStyle(Theme.accentText)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 7)
-                            .background(Theme.accent.opacity(0.15), in: Capsule())
+                            .background(Theme.accentChip, in: Capsule())
                     }
                 }
                 .padding(12)

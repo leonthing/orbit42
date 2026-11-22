@@ -131,7 +131,7 @@ struct BlockedUsersView: View {
                     .foregroundStyle(Theme.accentText)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 8)
-                    .background(Theme.accent.opacity(0.15), in: Capsule())
+                    .background(Theme.accentChip, in: Capsule())
             }
             .disabled(unblocking.contains(user.username))
             .opacity(unblocking.contains(user.username) ? 0.5 : 1)

@@ -167,7 +167,7 @@ struct NotificationsView: View {
                 .foregroundStyle(notification.isUnread ? Theme.accentText : Theme.secondaryText)
                 .frame(width: 30, height: 30)
                 .background(
-                    notification.isUnread ? Theme.accent.opacity(0.15) : Theme.fill(0.05),
+                    notification.isUnread ? Theme.accentChip : Theme.fill(0.05),
                     in: Circle()
                 )
             VStack(alignment: .leading, spacing: 3) {
