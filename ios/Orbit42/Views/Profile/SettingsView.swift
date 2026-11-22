@@ -124,7 +124,7 @@ struct SettingsView: View {
                 NavigationLink {
                     CardsHomeView()
                 } label: {
-                    menuRow(icon: "person.text.rectangle", title: "명함 → 구글 연락처")
+                    menuRow(icon: "person.text.rectangle", title: "명함 → Google 연락처")
                 }
                 .accessibilityIdentifier("settings.cards")
             }

@@ -104,7 +104,7 @@ struct CardsHomeView: View {
                 }
             }
         }
-        .navigationTitle("명함 → 구글 연락처")
+        .navigationTitle("명함 → Google 연락처")
         .task { await store.refresh(); counts = CardFixCounter.counts; undos = CardsUndo.all() }
         .onAppear { counts = CardFixCounter.counts; undos = CardsUndo.all() }
         .confirmationDialog(askUndo.map { "\($0.name) 저장을 되돌릴까요?" } ?? "", isPresented: Binding(get: { askUndo != nil }, set: { if !$0 { askUndo = nil } }), titleVisibility: .visible, presenting: askUndo) { u in

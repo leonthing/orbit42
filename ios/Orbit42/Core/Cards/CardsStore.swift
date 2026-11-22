@@ -192,7 +192,7 @@ final class CardsStore {
                 return .changed(msg ?? "저장한 뒤에 이 연락처가 바뀌어서 되돌리지 않았어요.")
             case 409:
                 await refresh()
-                return .failed(msg ?? "구글 연락처 연결이 필요해요.")
+                return .failed(msg ?? "Google 연락처 연결이 필요해요.")
             default:
                 return .failed(msg ?? "되돌리지 못했어요. (오류 \(status))")
             }
