@@ -87,8 +87,10 @@ struct SimpleSlotSheet: View {
                         }
                     }
                     DatePicker("시작", selection: $start, displayedComponents: .hourAndMinute)
+                        .tint(Theme.accent) // 고른 날 원·흰 글자 — 진한 액센트 그대로(1.11.0 2차)
                         .environment(\.locale, Locale(identifier: "ko_KR"))   // 앱에 ko 현지화가 없어 '10:00 AM' 으로 나오던 것
                     DatePicker("끝", selection: $end, displayedComponents: .hourAndMinute)
+                        .tint(Theme.accent) // 고른 날 원·흰 글자 — 진한 액센트 그대로(1.11.0 2차)
                         .environment(\.locale, Locale(identifier: "ko_KR"))
                 } header: {
                     Text("매주 열어둘 시간")
@@ -99,6 +101,7 @@ struct SimpleSlotSheet: View {
                 Section {
                     DisclosureGroup("고급", isExpanded: $showingAdvanced) {
                         Toggle("예약을 바로 확정", isOn: $autoApprove)
+                            .tint(Theme.accent) // 켜진 트랙·흰 손잡이 — 진한 액센트 그대로(1.11.0 2차)
                         Text(PaymentConfirmCopy.autoApproveHint(autoApprove, paidWithoutPayment: priceWon > 0 && paymentText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
                             .font(.caption)
                             .foregroundStyle(Theme.secondaryText)

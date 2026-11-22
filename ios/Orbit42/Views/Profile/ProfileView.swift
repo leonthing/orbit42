@@ -28,7 +28,7 @@ struct ProfileView: View {
                         NotificationsView { unreadCount = 0 }
                     } label: {
                         Image(systemName: "bell")
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                             .overlay(alignment: .topTrailing) {
                                 if unreadCount > 0 {
                                     Text(unreadCount > 9 ? "9+" : "\(unreadCount)")
@@ -48,7 +48,7 @@ struct ProfileView: View {
                         SettingsView()
                     } label: {
                         Image(systemName: "gearshape")
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                     }
                     .accessibilityLabel("설정")
                 }
@@ -184,7 +184,7 @@ private struct MyProfileContent: View {
                         .foregroundStyle(Theme.primaryText)
                     Text("@\(username)")
                         .font(.subheadline)
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                 }
                 Spacer(minLength: 0)
             }
@@ -206,7 +206,7 @@ private struct MyProfileContent: View {
                             openURL(link.url)
                         } label: {
                             SocialIcon(kind: link.kind, size: 18)
-                                .foregroundStyle(Theme.accent)
+                                .foregroundStyle(Theme.accentText)
                                 .frame(width: 34, height: 34)
                                 .background(Theme.fill(0.08), in: Circle())
                         }
@@ -276,7 +276,7 @@ private struct MyProfileContent: View {
                 ForEach(interests, id: \.self) { interest in
                     Text(interest)
                         .font(.caption.weight(.medium))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
                         .background(Theme.accent.opacity(0.15), in: Capsule())
@@ -332,7 +332,7 @@ private struct MyProfileContent: View {
                         Text("프로필 공유")
                     }
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
                     .background(Theme.accent.opacity(0.15), in: Capsule())
@@ -360,7 +360,7 @@ private struct MyProfileContent: View {
             HStack(spacing: 12) {
                 Image(systemName: "eye")
                     .font(.body)
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
                     .frame(width: 26)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("내 공개 페이지 보기")
@@ -390,7 +390,7 @@ private struct MyProfileContent: View {
             HStack(spacing: 12) {
                 Image(systemName: "square.stack")
                     .font(.body)
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
                     .frame(width: 26)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("타임라인")
@@ -462,7 +462,7 @@ private struct MyProfileContent: View {
                     } label: {
                         Text("다시 시도")
                             .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                             .padding(.horizontal, 20)
                             .padding(.vertical, 8)
                             .background(Theme.accent.opacity(0.15), in: Capsule())

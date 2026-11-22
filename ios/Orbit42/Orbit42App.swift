@@ -23,7 +23,7 @@ struct Orbit42App: App {
                         : appearanceMode == "dark" ? .dark
                         : nil
                 )
-                .tint(Theme.accent)
+                .tint(Theme.accentText)
                 .onOpenURL { url in router.handle(url: url) }
         }
     }

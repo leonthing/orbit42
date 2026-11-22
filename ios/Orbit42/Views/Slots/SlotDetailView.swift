@@ -256,7 +256,7 @@ struct SlotDetailView: View {
                             }
                         }
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                         .buttonStyle(.borderless)
                     }
                 }
@@ -412,7 +412,7 @@ struct SlotDetailView: View {
                     viewModel.addLocation()
                 } label: {
                     Image(systemName: "plus.circle.fill")
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                 }
                 .buttonStyle(.borderless)
                 .disabled(viewModel.newLocationText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -477,8 +477,10 @@ struct SlotDetailView: View {
                     if day.enabled {
                         HStack(spacing: 16) {
                             DatePicker("시작", selection: $day.start, displayedComponents: .hourAndMinute)
+                                .tint(Theme.accent) // 고른 날 원·흰 글자 — 진한 액센트 그대로(1.11.0 2차)
                                 .font(.subheadline)
                             DatePicker("종료", selection: $day.end, displayedComponents: .hourAndMinute)
+                                .tint(Theme.accent) // 고른 날 원·흰 글자 — 진한 액센트 그대로(1.11.0 2차)
                                 .font(.subheadline)
                         }
                         .foregroundStyle(Theme.secondaryText)
@@ -539,7 +541,7 @@ struct SlotDetailView: View {
                 showingAddWindowSheet = true
             } label: {
                 Label("시간 추가", systemImage: "plus")
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
             }
         } header: {
             Text("직접 고른 시간")
@@ -611,11 +613,13 @@ struct SlotDetailView: View {
                 .tint(Theme.accent)
             if viewModel.validFromEnabled {
                 DatePicker("시작", selection: $viewModel.validFromDate, displayedComponents: [.date, .hourAndMinute])
+                    .tint(Theme.accent) // 고른 날 원·흰 글자 — 진한 액센트 그대로(1.11.0 2차)
             }
             Toggle("예약 받기 마감일 정하기", isOn: $viewModel.validUntilEnabled)
                 .tint(Theme.accent)
             if viewModel.validUntilEnabled {
                 DatePicker("종료", selection: $viewModel.validUntilDate, displayedComponents: [.date, .hourAndMinute])
+                    .tint(Theme.accent) // 고른 날 원·흰 글자 — 진한 액센트 그대로(1.11.0 2차)
             }
         } header: {
             Text("예약 받는 기간")
@@ -639,7 +643,7 @@ struct SlotDetailView: View {
                         ServicesView()
                     } label: {
                         Label("서비스 만들러 가기", systemImage: "plus.circle")
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                     }
                 } else {
                     ForEach(allMenus) { menu in
@@ -673,7 +677,7 @@ struct SlotDetailView: View {
                     } label: {
                         Text("서비스 관리")
                             .font(.footnote)
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                     }
                 }
             } else {
@@ -774,7 +778,7 @@ struct SlotDetailView: View {
                 HStack {
                     Label(currentShareImages.isEmpty ? "이미지 추가" : "이미지 더 추가",
                           systemImage: "photo.badge.plus")
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                     Spacer()
                     if isUploadingShareImages {
                         ProgressView().tint(Theme.secondaryText)
@@ -907,7 +911,7 @@ struct SlotDetailView: View {
                             ProgressView()
                         } else {
                             Text(count == 0 ? "예약 링크 삭제" : "예약 링크 보관")
-                                .foregroundStyle(count == 0 ? Color.red : Theme.accent)
+                                .foregroundStyle(count == 0 ? Color.red : Theme.accentText)
                         }
                         Spacer()
                     }

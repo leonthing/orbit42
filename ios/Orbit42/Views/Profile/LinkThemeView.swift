@@ -114,7 +114,7 @@ struct LinkThemeView: View {
                             HStack {
                                 Label("내 링크 페이지 미리보기", systemImage: "safari")
                                     .font(.subheadline.weight(.medium))
-                                    .foregroundStyle(Theme.accent)
+                                    .foregroundStyle(Theme.accentText)
                                 Spacer()
                                 Image(systemName: "arrow.up.right")
                                     .font(.caption)
@@ -166,7 +166,7 @@ struct LinkThemeView: View {
                 if selected == option.key {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.caption2)
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                 }
             }
             .frame(maxWidth: .infinity)

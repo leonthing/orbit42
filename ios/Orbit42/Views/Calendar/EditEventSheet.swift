@@ -170,6 +170,7 @@ struct EditEventSheet: View {
                         selection: $start,
                         displayedComponents: allDay ? [.date] : [.date, .hourAndMinute]
                     )
+                        .tint(Theme.accent) // 고른 날 원·흰 글자 — 진한 액센트 그대로(1.11.0 2차)
                     if !allDay {
                         DurationChips(start: start, end: $end)
                     }
@@ -179,6 +180,7 @@ struct EditEventSheet: View {
                         in: start...,
                         displayedComponents: allDay ? [.date] : [.date, .hourAndMinute]
                     )
+                        .tint(Theme.accent) // 고른 날 원·흰 글자 — 진한 액센트 그대로(1.11.0 2차)
                 }
                 .listRowBackground(Theme.surface)
 

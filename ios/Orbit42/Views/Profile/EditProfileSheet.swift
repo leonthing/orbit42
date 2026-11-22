@@ -194,7 +194,7 @@ struct EditProfileSheet: View {
                         currentUser.shareImageUrl == nil ? "이미지 선택" : "이미지 바꾸기",
                         systemImage: "photo.badge.plus"
                     )
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
                     Spacer()
                     if isUploadingShareImage {
                         ProgressView().tint(Theme.secondaryText)
@@ -304,6 +304,7 @@ struct EditProfileSheet: View {
                 .tint(Theme.accent)
             if hasBirthDate {
                 DatePicker("생년월일", selection: $birthDate, displayedComponents: .date)
+                    .tint(Theme.accent) // 고른 날 원·흰 글자 — 진한 액센트 그대로(1.11.0 2차)
                     .foregroundStyle(Theme.primaryText)
             }
         } header: {

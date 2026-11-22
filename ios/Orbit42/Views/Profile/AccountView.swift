@@ -25,7 +25,7 @@ struct AccountView: View {
                     HStack(spacing: 12) {
                         Image(systemName: "key")
                             .font(.body)
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                             .frame(width: 26)
                         Text("비밀번호 변경")
                             .foregroundStyle(Theme.primaryText)

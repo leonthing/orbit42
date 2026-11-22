@@ -119,7 +119,7 @@ struct BookingChatView: View {
                                 .overlay(Capsule().stroke(Theme.accent.opacity(0.5)))
                         }
                         .buttonStyle(.plain)
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                         .accessibilityIdentifier("chatFirstNote")
                     }
                     HStack(alignment: .bottom, spacing: 8) {

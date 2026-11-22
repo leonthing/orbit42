@@ -259,7 +259,7 @@ struct EventDetailSheet: View {
                             Spacer()
                             Button("취소") { setRemind(nil) }
                                 .font(.subheadline)
-                                .foregroundStyle(Theme.accent)
+                                .foregroundStyle(Theme.accentText)
                                 .buttonStyle(.plain)
                         }
                     }
@@ -371,7 +371,7 @@ struct EventDetailSheet: View {
                         } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: "plus.circle")
-                                    .foregroundStyle(Theme.accent)
+                                    .foregroundStyle(Theme.accentText)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("기록 더하기")
                                         .foregroundStyle(Theme.primaryText)
@@ -557,7 +557,7 @@ struct EventDetailSheet: View {
                                 Text(isCompleted ? "완료 해제" : "완료로 표시")
                             } icon: {
                                 Image(systemName: isCompleted ? "checkmark.circle.fill" : "checkmark.circle")
-                                    .foregroundStyle(isCompleted ? Self.completedGreen : Theme.accent)
+                                    .foregroundStyle(isCompleted ? Self.completedGreen : Theme.accentText)
                             }
                             Spacer()
                             if isSavingCompletion {
@@ -638,7 +638,7 @@ struct EventDetailSheet: View {
                     Button { openBooking() } label: {
                         HStack {
                             Label("예약에서 관리", systemImage: "calendar.badge.clock")
-                                .foregroundStyle(Theme.accent)
+                                .foregroundStyle(Theme.accentText)
                             Spacer()
                             Image(systemName: "chevron.right")
                                 .font(.caption.weight(.semibold))
@@ -883,7 +883,7 @@ struct EventDetailSheet: View {
                     } else {
                         Text(earningValueText)
                             .font(.subheadline)
-                            .foregroundStyle(earningKrw != nil ? Theme.accent : Theme.secondaryText)
+                            .foregroundStyle(earningKrw != nil ? Theme.accentText : Theme.secondaryText)
                     }
                 }
             }
@@ -1000,7 +1000,7 @@ struct EventDetailSheet: View {
                     openInMaps(coordinate: coordinate)
                 } label: {
                     Label("지도 앱에서 열기", systemImage: "arrow.triangle.turn.up.right.diamond")
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                 }
             }
             .listRowBackground(Theme.surface)
@@ -1026,7 +1026,7 @@ struct EventDetailSheet: View {
                         .foregroundStyle(Theme.primaryText)
                     Text(event.inviteStatus == "accepted" ? "참여 중" : "초대")
                         .font(.caption2.weight(.medium))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
                         .background(Theme.accent.opacity(0.15), in: Capsule())
@@ -1203,7 +1203,7 @@ struct EventDetailSheet: View {
                 HStack {
                     Label(post?.imageUrls.isEmpty == false ? "사진 추가" : "사진 붙이기",
                           systemImage: "photo.badge.plus")
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                     Spacer()
                     if isUploadingPhotos {
                         ProgressView().tint(Theme.secondaryText)
@@ -1441,7 +1441,7 @@ struct EventDetailSheet: View {
                     showingAddParticipant = true
                 } label: {
                     Label("참석자 추가", systemImage: "person.badge.plus")
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                 }
             } else if !isGuestOfGoogleEvent {
                 // 초대받은 구글 일정은 위의 한 줄 안내(editNoticeSection)가 대신한다

@@ -128,7 +128,7 @@ struct BlockedUsersView: View {
             } label: {
                 Text("해제")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 8)
                     .background(Theme.accent.opacity(0.15), in: Capsule())

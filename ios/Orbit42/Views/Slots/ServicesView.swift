@@ -208,7 +208,7 @@ struct ServicesView: View {
                     .foregroundStyle(Theme.secondaryText)
                 Button("다시 시도") { Task { await viewModel.load(force: true) } }
                     .buttonStyle(.bordered)
-                    .tint(Theme.accent)
+                    .tint(Theme.accentText)
             }
             .padding(32)
         } else {
@@ -248,7 +248,7 @@ struct ServicesView: View {
             Spacer(minLength: 8)
             Text(menu.priceText)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
         }
     }
 }
@@ -339,7 +339,7 @@ private struct ServiceEditorSheet: View {
                                     menu.active ? "예약 화면에서 숨기기" : "예약 화면에 다시 보이기",
                                     systemImage: menu.active ? "eye.slash" : "eye"
                                 )
-                                .foregroundStyle(Theme.accent)
+                                .foregroundStyle(Theme.accentText)
                             }
                             Button(role: .destructive) {
                                 showingDeleteConfirm = true

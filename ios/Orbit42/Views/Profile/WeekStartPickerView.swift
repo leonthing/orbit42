@@ -48,7 +48,7 @@ struct WeekStartPickerView: View {
                 if settings.weekStart == option {
                     Image(systemName: "checkmark")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                 }
             }
             .contentShape(Rectangle())

@@ -33,6 +33,7 @@ struct LogMeetingSheet: View {
                 Section {
                     TextField("무엇을 했나요? (커피챗, 점심…)", text: $title)
                     DatePicker("언제", selection: $date, in: ...Date().addingTimeInterval(86_400))
+                        .tint(Theme.accent) // 고른 날 원·흰 글자 — 진한 액센트 그대로(1.11.0 2차)
                     Picker("얼마나", selection: $minutes) {
                         ForEach(durations, id: \.self) { m in
                             Text(m < 60 ? "\(m)분" : m % 60 == 0 ? "\(m / 60)시간" : "\(m / 60)시간 \(m % 60)분").tag(m)

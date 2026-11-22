@@ -80,7 +80,7 @@ struct AssetView: View {
                 Task { await viewModel.load(force: true) }
             }
             .buttonStyle(.bordered)
-            .tint(Theme.accent)
+            .tint(Theme.accentText)
         }
         .padding(32)
     }
@@ -118,7 +118,7 @@ struct AssetView: View {
                         Image(systemName: showingMore ? "chevron.up" : "chevron.down")
                             .font(.caption.weight(.semibold))
                     }
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
                 }
@@ -541,8 +541,8 @@ struct AssetView: View {
                     Text("급여로 쌓인 돈")
                     Spacer(minLength: 8)
                     Text(salary?.status == "freelance" ? "월급·시급을 설정하면 자동으로 쌓여요" : "급여 설정하면 자동으로 쌓여요")
-                        .foregroundStyle(Theme.accent)
-                    Image(systemName: "chevron.right").font(.caption2).foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
+                    Image(systemName: "chevron.right").font(.caption2).foregroundStyle(Theme.accentText)
                 }
                 .font(.caption)
                 .foregroundStyle(Theme.secondaryText)
@@ -642,7 +642,7 @@ struct AssetView: View {
                     } label: {
                         Text("프로필 공유")
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)
                             .background(Theme.accent.opacity(0.15), in: Capsule())
@@ -699,7 +699,7 @@ struct AssetView: View {
                         if let ratio = goal.ratio {
                             Text(AssetFormat.percent(ratio))
                                 .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(goal.achieved ? .green : Theme.accent)
+                                .foregroundStyle(goal.achieved ? .green : Theme.accentText)
                                 .monospacedDigit()
                         }
                     }
@@ -782,7 +782,7 @@ struct AssetView: View {
                 if let value = year.remainingValueKrw {
                     Text("≈ \(compactWon(value))")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                 }
             }
             GeometryReader { proxy in
@@ -914,7 +914,7 @@ struct AssetView: View {
                 } label: {
                     Text(goals == nil ? "목표 설정" : "수정")
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                 }
             }
 
@@ -987,7 +987,7 @@ struct AssetView: View {
                     HStack(spacing: 8) {
                         Image(systemName: action.systemImage)
                             .font(.subheadline)
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                         Text(action.title)
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(Theme.primaryText)
@@ -1001,7 +1001,7 @@ struct AssetView: View {
                     } label: {
                         Text(action.ctaLabel)
                             .font(.footnote.weight(.semibold))
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 7)
                             .background(Theme.accent.opacity(0.15), in: Capsule())
@@ -1107,7 +1107,7 @@ struct AssetView: View {
                     if let ratio = traded.vsIncomeRatio {
                         Text("내 시급의 \(String(format: "%.1f", ratio))배")
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                     }
                 }
             }

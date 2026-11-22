@@ -286,7 +286,7 @@ struct ReminderSettingsSection: View {
                         Label("알림이 꺼져 있어요", systemImage: "bell.slash")
                             .foregroundStyle(Theme.primaryText)
                         Spacer()
-                        Text("설정 열기").foregroundStyle(Theme.accent)
+                        Text("설정 열기").foregroundStyle(Theme.accentText)
                     }
                 }
             }
@@ -334,6 +334,7 @@ struct ReminderSettingsSection: View {
                         EventReminders.shared.refreshSoon()
                     }
                 ), displayedComponents: .hourAndMinute)
+                    .tint(Theme.accent) // 고른 날 원·흰 글자 — 진한 액센트 그대로(1.11.0 2차)
             }
         } header: {
             Text("알림").foregroundStyle(Theme.secondaryText)

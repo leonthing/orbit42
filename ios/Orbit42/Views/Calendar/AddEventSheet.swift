@@ -152,6 +152,7 @@ struct AddEventSheet: View {
                         selection: $start,
                         displayedComponents: allDay ? [.date] : [.date, .hourAndMinute]
                     )
+                        .tint(Theme.accent) // 고른 날 원·흰 글자 — 진한 액센트 그대로(1.11.0 2차)
                     if !allDay {
                         DurationChips(start: start, end: $end)
                     }
@@ -161,6 +162,7 @@ struct AddEventSheet: View {
                         in: start...,
                         displayedComponents: allDay ? [.date] : [.date, .hourAndMinute]
                     )
+                        .tint(Theme.accent) // 고른 날 원·흰 글자 — 진한 액센트 그대로(1.11.0 2차)
                 }
                 .listRowBackground(Theme.surface)
 
@@ -194,7 +196,7 @@ struct AddEventSheet: View {
                         } label: {
                             Label("위치 · 참석자 · 메모", systemImage: "plus.circle")
                                 .font(.subheadline)
-                                .foregroundStyle(Theme.accent)
+                                .foregroundStyle(Theme.accentText)
                         }
                     }
                     .listRowBackground(Theme.surface)
@@ -306,7 +308,7 @@ struct AddEventSheet: View {
                 showingAddParticipant = true
             } label: {
                 Label("참석자 추가", systemImage: "person.badge.plus")
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
             }
             .disabled(isSaving)
         } header: {

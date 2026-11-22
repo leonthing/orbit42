@@ -71,7 +71,7 @@ struct CustomLinksView: View {
                         editing = EditTarget(index: nil)
                     } label: {
                         Label("링크 추가", systemImage: "plus.circle.fill")
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                     }
                     .accessibilityIdentifier("customLinkAdd")
                 }

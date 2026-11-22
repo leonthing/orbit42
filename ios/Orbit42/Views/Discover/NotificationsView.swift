@@ -152,7 +152,7 @@ struct NotificationsView: View {
                     .foregroundStyle(Theme.secondaryText)
                 Button("다시 시도") { Task { await load(force: true) } }
                     .buttonStyle(.bordered)
-                    .tint(Theme.accent)
+                    .tint(Theme.accentText)
             }
         } else {
             ProgressView().tint(Theme.accent)
@@ -164,7 +164,7 @@ struct NotificationsView: View {
         let card = HStack(alignment: .top, spacing: 10) {
             Image(systemName: notification.systemImage)
                 .font(.subheadline)
-                .foregroundStyle(notification.isUnread ? Theme.accent : Theme.secondaryText)
+                .foregroundStyle(notification.isUnread ? Theme.accentText : Theme.secondaryText)
                 .frame(width: 30, height: 30)
                 .background(
                     notification.isUnread ? Theme.accent.opacity(0.15) : Theme.fill(0.05),

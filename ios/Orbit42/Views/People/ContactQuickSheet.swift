@@ -153,7 +153,7 @@ struct ContactQuickSheet: View {
                     VStack(spacing: 8) {
                         Image(systemName: "person.crop.circle")
                             .font(.title3)
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                         Text("프로필")
                             .font(.footnote.weight(.medium))
                             .foregroundStyle(Theme.primaryText)

@@ -891,7 +891,7 @@ struct DayTimelineView: View {
             }
         }
         .font(.caption.weight(.semibold))
-        .foregroundStyle(hovering ? Color.white : Theme.accent)
+        .foregroundStyle(hovering ? Color.white : Theme.accentText)
         .padding(.horizontal, hovering ? 10 : 0)
         .frame(maxWidth: .infinity, alignment: hovering ? .leading : .center)
         .frame(height: allDayDropHeight - 8)

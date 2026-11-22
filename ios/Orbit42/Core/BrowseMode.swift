@@ -201,7 +201,7 @@ struct GuestPreviewHint: View {
                 .lineLimit(2)
         }
         .font(.caption.weight(.semibold))
-        .foregroundStyle(Theme.accent)
+        .foregroundStyle(Theme.accentText)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
@@ -231,7 +231,7 @@ struct BrowseBanner: View {
                     .padding(.horizontal, 12)
                     .padding(.vertical, 5)
                     .background(.white, in: Capsule())
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
             }
             .accessibilityIdentifier("browseBannerSignup")
         }

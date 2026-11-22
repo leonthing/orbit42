@@ -137,7 +137,7 @@ struct AssetSettingsSheet: View {
                                 Text(AssetFormat.won(hourly))
                                     .font(.headline)
                                     .monospacedDigit()
-                                    .foregroundStyle(Theme.accent)
+                                    .foregroundStyle(Theme.accentText)
                             }
                         }
                         .listRowBackground(Theme.surface)

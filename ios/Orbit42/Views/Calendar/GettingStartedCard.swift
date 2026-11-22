@@ -208,7 +208,7 @@ struct GettingStartedCard: View {
                     HStack(spacing: 12) {
                         Image(systemName: step.systemImage)
                             .font(.body.weight(.medium))
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                             .frame(width: 28)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(step.title)

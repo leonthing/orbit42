@@ -158,7 +158,7 @@ struct SlotBookingView: View {
                     .font(.footnote)
                 Text(slot.hostDisplayName)
                 Text("@\(slot.hostUsername)")
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
             }
             .font(.footnote)
             .foregroundStyle(Theme.secondaryText)
@@ -202,7 +202,7 @@ struct SlotBookingView: View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: icon)
                 .font(.subheadline)
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
             Text(text)
                 .font(.footnote)
                 .foregroundStyle(Theme.secondaryText)
@@ -235,7 +235,7 @@ struct SlotBookingView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "mappin.and.ellipse")
                         .font(.footnote)
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                     Text(viewModel.selectedLocation ?? locations[0])
                         .font(.subheadline)
                         .foregroundStyle(Theme.primaryText)
@@ -296,7 +296,7 @@ struct SlotBookingView: View {
                             Spacer(minLength: 8)
                             Text(menu.priceText)
                                 .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Theme.accent)
+                                .foregroundStyle(Theme.accentText)
                         }
                         .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -316,7 +316,7 @@ struct SlotBookingView: View {
             HStack(spacing: 10) {
                 Image(systemName: "wonsign.circle")
                     .font(.subheadline)
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("결제는 호스트 안내에 따라")
                         .font(.subheadline.weight(.semibold))
@@ -557,7 +557,7 @@ private struct BookingMiniCalendar: View {
             } label: {
                 Image(systemName: "chevron.left")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(viewModel.canShowPreviousMonth ? Theme.accent : Theme.secondaryText.opacity(0.4))
+                    .foregroundStyle(viewModel.canShowPreviousMonth ? Theme.accentText : Theme.secondaryText.opacity(0.4))
                     .frame(width: 40, height: 40)
             }
             .disabled(!viewModel.canShowPreviousMonth)
@@ -576,7 +576,7 @@ private struct BookingMiniCalendar: View {
             } label: {
                 Image(systemName: "chevron.right")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(viewModel.canShowNextMonth ? Theme.accent : Theme.secondaryText.opacity(0.4))
+                    .foregroundStyle(viewModel.canShowNextMonth ? Theme.accentText : Theme.secondaryText.opacity(0.4))
                     .frame(width: 40, height: 40)
             }
             .disabled(!viewModel.canShowNextMonth)
@@ -707,7 +707,7 @@ private struct BookingConfirmSheet: View {
                             systemImage: "calendar"
                         )
                         .font(.footnote)
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                         if let location = viewModel.selectedLocation {
                             Label(location, systemImage: "mappin.and.ellipse")
                                 .font(.footnote)
@@ -748,7 +748,7 @@ private struct BookingConfirmSheet: View {
                         } else {
                             Text("예약하기")
                                 .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Theme.accent)
+                                .foregroundStyle(Theme.accentText)
                                 .frame(maxWidth: .infinity)
                         }
                     }

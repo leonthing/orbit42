@@ -204,6 +204,7 @@ struct DmChatView: View {
             HStack(spacing: 8) {
                 Button("수락") { Task { await act("accept", done: nil) } }
                     .buttonStyle(.borderedProminent)
+                    .tint(Theme.accent) // 흰 글자를 얹는 버튼 바탕은 진한 액센트 그대로(1.11.0 2차)
                     .accessibilityIdentifier("dmAccept")
                 Button("거절") { Task { await act("decline", done: "거절했어요. 상대에게는 알리지 않아요.", leave: true) } }
                     .buttonStyle(.bordered)
@@ -353,7 +354,7 @@ struct DmProfileButton: View {
                         Text(label(state))
                     }
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(state == "pending" ? Theme.secondaryText : Theme.accent)
+                    .foregroundStyle(state == "pending" ? Theme.secondaryText : Theme.accentText)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
                     .background(Theme.accent.opacity(state == "pending" ? 0.06 : 0.15), in: Capsule())

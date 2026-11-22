@@ -99,7 +99,7 @@ struct PeopleOrbitSection: View {
                 } label: {
                     Text(showAllCards ? "접기" : "\(store.people.count - initialCardCount)명 더 보기")
                         .font(.subheadline.weight(.medium))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
                 }
@@ -140,7 +140,7 @@ struct PeopleOrbitSection: View {
             HStack(spacing: 10) {
                 Image(systemName: "person.2.circle")
                     .font(.title3)
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
                 Text("캘린더 참석자로 관계 지도 만들기")
                     .font(.headline)
                     .foregroundStyle(Theme.primaryText)

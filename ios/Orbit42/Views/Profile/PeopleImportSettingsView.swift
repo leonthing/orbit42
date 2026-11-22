@@ -29,7 +29,7 @@ struct PeopleImportSettingsView: View {
                     Text("구글 캘린더와 이 기기의 캘린더(iCloud·회사 계정 등)에서 지난 180일, 앞으로 60일 일정의 참석자 이름과 이메일만 읽어 자주 만난 사람을 제안해요. 참석자가 8명 넘는 일정은 건너뛰고, 상대에게는 아무것도 보내지 않아요.")
                     Text("끄면 캘린더에서 가져온 만남과 고르지 않은 제안이 지워져요. 직접 궤도에 넣은 사람과 메모는 남아요.")
                     if let note {
-                        Text(note).foregroundStyle(Theme.accent)
+                        Text(note).foregroundStyle(Theme.accentText)
                     }
                 }
             }

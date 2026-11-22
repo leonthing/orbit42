@@ -302,7 +302,7 @@ struct SlotsContent: View {
                             HStack(spacing: 12) {
                                 Image(systemName: preset.systemImage)
                                     .font(.body)
-                                    .foregroundStyle(Theme.accent)
+                                    .foregroundStyle(Theme.accentText)
                                     .frame(width: 28)
                                 Text(preset.title)
                                     .font(.subheadline.weight(.medium))
@@ -550,7 +550,7 @@ struct SlotCreatedShareSheet: View {
                 } label: {
                     HStack(spacing: 10) {
                         Image(systemName: copiedBio ? "checkmark" : "person.crop.square")
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(copiedBio ? "복사했어요 — 바이오에 붙여 주세요" : "바이오용 내 링크 페이지 주소 복사")
                                 .font(.subheadline.weight(.semibold))

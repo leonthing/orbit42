@@ -147,7 +147,7 @@ struct RescheduleSheet: View {
                     .foregroundStyle(Theme.secondaryText)
                 Button("다시 시도") { Task { await loadOptions() } }
                     .buttonStyle(.bordered)
-                    .tint(Theme.accent)
+                    .tint(Theme.accentText)
             }
             .padding(32)
         } else {
@@ -195,7 +195,7 @@ struct RescheduleSheet: View {
                 if pickedOptionId == option.id {
                     Image(systemName: "checkmark")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                 }
             }
             .contentShape(Rectangle())
@@ -232,6 +232,7 @@ struct RescheduleSheet: View {
                     in: Date()...,
                     displayedComponents: [.date, .hourAndMinute]
                 )
+                    .tint(Theme.accent) // 고른 날 원·흰 글자 — 진한 액센트 그대로(1.11.0 2차)
                 .datePickerStyle(.compact)
             } footer: {
                 Text(footer)

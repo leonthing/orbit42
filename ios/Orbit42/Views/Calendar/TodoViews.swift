@@ -27,6 +27,7 @@ struct DueChipsRow: View {
             }
             if choice == .pick {
                 DatePicker("기한", selection: $picked, displayedComponents: .date)
+                    .tint(Theme.accent) // 고른 날 원·흰 글자 — 진한 액센트 그대로(1.11.0 2차)
                     .datePickerStyle(.compact)
             }
         }
@@ -232,7 +233,7 @@ struct FollowUpSection: View {
             } label: {
                 HStack(spacing: 10) {
                     Image(systemName: item.done == true ? "checkmark.square.fill" : "square")
-                        .foregroundStyle(item.done == true ? Theme.accent : Theme.secondaryText)
+                        .foregroundStyle(item.done == true ? Theme.accentText : Theme.secondaryText)
                     Text(item.title)
                         .strikethrough(item.done == true)
                         .foregroundStyle(item.done == true ? Theme.secondaryText : Theme.primaryText)
@@ -255,7 +256,7 @@ struct FollowUpSection: View {
                 }
             } label: {
                 HStack(spacing: 10) {
-                    Image(systemName: "calendar").foregroundStyle(Theme.accent)
+                    Image(systemName: "calendar").foregroundStyle(Theme.accentText)
                     Text(item.title).foregroundStyle(Theme.primaryText).lineLimit(1)
                     Spacer()
                     if let d = item.startDate {
@@ -331,7 +332,8 @@ struct MemoTodoSheet: View {
                     ForEach($rows) { $row in
                         let dup = existing.contains(row.text.trimmingCharacters(in: .whitespaces))
                         HStack {
-                            Toggle("", isOn: $row.on).labelsHidden().disabled(dup)
+                            Toggle("", isOn: $row.on)
+                                .tint(Theme.accent) // 켜진 트랙·흰 손잡이 — 진한 액센트 그대로(1.11.0 2차).labelsHidden().disabled(dup)
                             TextField("할 일", text: $row.text)
                                 .foregroundStyle(dup ? Theme.secondaryText : Theme.primaryText)
                             if dup {
@@ -419,7 +421,7 @@ struct DayTodoStrip: View {
                             } label: {
                                 HStack(alignment: .top, spacing: 8) {
                                     Image(systemName: t.done ? "checkmark.square.fill" : "square")
-                                        .foregroundStyle(t.done ? Theme.accent : Theme.secondaryText)
+                                        .foregroundStyle(t.done ? Theme.accentText : Theme.secondaryText)
                                     VStack(alignment: .leading, spacing: 1) {
                                         Text(t.title)
                                             .strikethrough(t.done)

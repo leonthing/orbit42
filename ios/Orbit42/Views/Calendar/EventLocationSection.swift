@@ -41,7 +41,7 @@ struct EventLocationSection: View {
         Section {
             HStack(spacing: 8) {
                 Image(systemName: locationLat != nil ? "mappin.circle.fill" : "mappin.circle")
-                    .foregroundStyle(locationLat != nil ? Theme.accent : Theme.secondaryText)
+                    .foregroundStyle(locationLat != nil ? Theme.accentText : Theme.secondaryText)
                 TextField("위치 (예: 강남 또는 주소 검색)", text: $locationText)
                     .focused($isFocused)
                     .autocorrectionDisabled()

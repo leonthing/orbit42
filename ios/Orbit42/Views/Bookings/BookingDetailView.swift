@@ -260,7 +260,7 @@ struct BookingDetailView: View {
                 systemImage: "clock.arrow.circlepath"
             )
             .font(.caption.weight(.semibold))
-            .foregroundStyle(Theme.accent)
+            .foregroundStyle(Theme.accentText)
 
             HStack(spacing: 8) {
                 Text(BookingDateFormatter.dateTime.string(from: detail.start))
@@ -507,7 +507,7 @@ struct BookingDetailView: View {
                             cents: menus.reduce(0) { $0 + $1.priceCents }
                         ))
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                     }
                 }
             }
@@ -530,7 +530,7 @@ struct BookingDetailView: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Theme.secondaryText)
                 }
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))

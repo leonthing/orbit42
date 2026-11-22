@@ -73,7 +73,7 @@ struct SuggestedPersonRow: View {
                     .lineLimit(1)
                 Text("@\(user.username)")
                     .font(.footnote)
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
                     .lineLimit(1)
                 InterestTagStrip(interests: user.interests)
                     .padding(.top, 2)

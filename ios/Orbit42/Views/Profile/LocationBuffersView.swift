@@ -164,7 +164,7 @@ private struct LocationBufferRow: View {
                         .lineLimit(1)
                     Text("이동 \(buffer.bufferMin)분")
                         .font(.caption2.weight(.medium))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
                         .background(Theme.fill(0.08), in: Capsule())
@@ -278,7 +278,7 @@ private struct LocationBufferEditorSheet: View {
                             addAlias()
                         } label: {
                             Image(systemName: "plus.circle.fill")
-                                .foregroundStyle(Theme.accent)
+                                .foregroundStyle(Theme.accentText)
                         }
                         .buttonStyle(.borderless)
                         .disabled(newAliasText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

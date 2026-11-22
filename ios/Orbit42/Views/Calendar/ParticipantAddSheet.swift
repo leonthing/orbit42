@@ -126,7 +126,7 @@ struct ParticipantAddSheet: View {
                                 HStack {
                                     Label(isGoogle ? "\(trimmed) 구글 초대" : "\(trimmed) 이메일로 초대",
                                           systemImage: "envelope")
-                                        .foregroundStyle(Theme.accent)
+                                        .foregroundStyle(Theme.accentText)
                                         .lineLimit(1)
                                     Spacer()
                                     if submittingKey == trimmed {
@@ -157,14 +157,14 @@ struct ParticipantAddSheet: View {
                                                 .foregroundStyle(Theme.primaryText)
                                             Text("@\(user.username)")
                                                 .font(.caption)
-                                                .foregroundStyle(Theme.accent)
+                                                .foregroundStyle(Theme.accentText)
                                         }
                                         Spacer()
                                         if submittingKey == user.username {
                                             ProgressView().tint(Theme.secondaryText)
                                         } else {
                                             Image(systemName: "plus.circle")
-                                                .foregroundStyle(Theme.accent)
+                                                .foregroundStyle(Theme.accentText)
                                         }
                                     }
                                 }

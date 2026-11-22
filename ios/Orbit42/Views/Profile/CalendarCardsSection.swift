@@ -67,7 +67,7 @@ struct CalendarCardsSection: View {
                         } label: {
                             Text("관리")
                                 .font(.footnote.weight(.semibold))
-                                .foregroundStyle(Theme.accent)
+                                .foregroundStyle(Theme.accentText)
                         }
                         .buttonStyle(.plain)
                     }

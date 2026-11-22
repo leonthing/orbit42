@@ -249,7 +249,7 @@ struct SearchView: View {
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: "circle.dotted.circle")
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("내 궤도가 아직 비어 있어요")
                         .font(.subheadline.weight(.semibold))
@@ -401,7 +401,7 @@ private struct OrbitPersonCard: View {
                     HStack(spacing: 8) {
                         Image(systemName: "calendar.badge.clock")
                             .font(.footnote)
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                         Text("\(Self.whenText(nextOpen.start))부터 · \(nextOpen.slot.title)")
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(Theme.primaryText)
@@ -507,7 +507,7 @@ private struct OrbitPersonCard: View {
                     .lineLimit(1)
                 Text("@\(person.username)")
                     .font(.footnote)
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
                     .lineLimit(1)
                 // 관심사 태그 (최대 3개) — "어떤 사람인지" 한눈에
                 InterestTagStrip(interests: person.interests)
@@ -531,7 +531,7 @@ private struct OrbitPersonCard: View {
         HStack(spacing: 6) {
             Image(systemName: "clock")
                 .font(.caption2)
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
             Text(slot.title)
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(Theme.primaryText)
@@ -564,7 +564,7 @@ private struct PersonResultRow: View {
                         .lineLimit(1)
                     Text("@\(user.username)")
                         .font(.footnote)
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                         .lineLimit(1)
                 }
                 if let bio = user.bio, !bio.isEmpty {
@@ -650,7 +650,7 @@ struct DiscoverAvatar: View {
                     Theme.accent.opacity(0.25)
                     Text(String(name.prefix(1)).uppercased())
                         .font(.system(size: size * 0.4, weight: .semibold))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                 }
             }
         }

@@ -66,7 +66,7 @@ struct IntroView: View {
                         Text("이미 계정이 있나요? ")
                             .foregroundStyle(Theme.secondaryText)
                         + Text("로그인")
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                             .fontWeight(.semibold)
                     }
                     .font(.subheadline)
@@ -141,7 +141,7 @@ struct IntroView: View {
                             Text("가입 없이 둘러보기")
                         }
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                         .padding(.vertical, 8)
                     }
                     .accessibilityIdentifier("introBrowse")

@@ -103,7 +103,7 @@ struct AuthView: View {
                 Text("가입 없이 둘러보기")
             }
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Theme.accent)
+            .foregroundStyle(Theme.accentText)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.accent.opacity(0.4)))
@@ -235,7 +235,7 @@ struct AuthView: View {
         Text("계속하면 orbit42의 [이용약관](https://orbit42.org/terms)과 [개인정보처리방침](https://orbit42.org/privacy)에 동의하게 돼요.")
             .font(.caption)
             .foregroundStyle(Theme.secondaryText)
-            .tint(Theme.accent)
+            .tint(Theme.accentText)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
     }

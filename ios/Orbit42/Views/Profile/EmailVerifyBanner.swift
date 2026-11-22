@@ -37,7 +37,7 @@ struct EmailVerifyBanner: View {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: "envelope.badge")
                     .font(.body.weight(.medium))
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
                 Text("메일 인증을 마치시면 예약·초대 소식을 메일로 받아 보실 수 있어요")
                     .font(.subheadline)
                     .foregroundStyle(Theme.primaryText)
@@ -69,7 +69,7 @@ struct EmailVerifyBanner: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
-                    .foregroundStyle(coolingDown ? Theme.secondaryText : Theme.accent)
+                    .foregroundStyle(coolingDown ? Theme.secondaryText : Theme.accentText)
                     .background(Theme.background, in: RoundedRectangle(cornerRadius: 10))
                 }
                 .buttonStyle(.plain)

@@ -212,6 +212,7 @@ struct RepeatSection: View {
                         in: start...,
                         displayedComponents: [.date]
                     )
+                        .tint(Theme.accent) // 고른 날 원·흰 글자 — 진한 액센트 그대로(1.11.0 2차)
                 case .count(let n):
                     Stepper(value: Binding { n } set: { rule.end = .count($0) }, in: 2...365) {
                         Text("\(n)회")
@@ -330,7 +331,7 @@ struct AnniversaryBadge: View {
     var body: some View {
         Text("\(years)주년")
             .font((compact ? Font.caption2 : Font.caption).weight(.semibold))
-            .foregroundStyle(Theme.accent)
+            .foregroundStyle(Theme.accentText)
             .padding(.horizontal, compact ? 4 : 6)
             .padding(.vertical, compact ? 1 : 2)
             .background(Theme.accent.opacity(0.12), in: Capsule())

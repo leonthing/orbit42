@@ -240,7 +240,7 @@ struct TimelineView: View {
                     .foregroundStyle(Theme.secondaryText)
                 Button("다시 시도") { Task { await viewModel.load(force: true) } }
                     .buttonStyle(.bordered)
-                    .tint(Theme.accent)
+                    .tint(Theme.accentText)
             }
             .padding(32)
         } else {

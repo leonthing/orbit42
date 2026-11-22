@@ -178,7 +178,7 @@ private struct ConsentStep: View {
                 HStack(spacing: 10) {
                     Image(systemName: agreed ? "checkmark.circle.fill" : "circle")
                         .font(.title3)
-                        .foregroundStyle(agreed ? Theme.accent : Theme.secondaryText)
+                        .foregroundStyle(agreed ? Theme.accentText : Theme.secondaryText)
                     Text("이용약관과 개인정보처리방침에 모두 동의합니다")
                         .font(.subheadline)
                         .foregroundStyle(Theme.primaryText)
@@ -206,7 +206,7 @@ private struct ConsentStep: View {
                 Spacer()
                 Text("보기")
                     .font(.footnote)
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
                 Image(systemName: "arrow.up.right")
                     .font(.caption2)
                     .foregroundStyle(Theme.secondaryText)
@@ -618,7 +618,7 @@ private struct NotificationPermissionStep: View {
                 HStack(spacing: 10) {
                     Image(systemName: morningSummary ? "checkmark.square.fill" : "square")
                         .font(.title3)
-                        .foregroundStyle(morningSummary ? Theme.accent : Theme.secondaryText)
+                        .foregroundStyle(morningSummary ? Theme.accentText : Theme.secondaryText)
                     Text("아침 8시에 오늘 일정 요약 받기")
                         .font(.subheadline)
                         .foregroundStyle(Theme.primaryText)
@@ -650,7 +650,7 @@ private struct NotificationPermissionStep: View {
         HStack(spacing: 10) {
             Image(systemName: icon)
                 .font(.subheadline)
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
                 .frame(width: 26)
             Text(text)
                 .font(.subheadline)
@@ -699,7 +699,7 @@ private struct VerifyEmailStep: View {
             if let infoMessage {
                 Text(infoMessage)
                     .font(.footnote)
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
             }

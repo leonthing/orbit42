@@ -324,7 +324,7 @@ struct CalendarEditorSheet: View {
                 } label: {
                     HStack(spacing: 12) {
                         Image(systemName: "person.2")
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                             .frame(width: 24)
                         VStack(alignment: .leading, spacing: 1) {
                             Text("함께 쓰기")
@@ -370,6 +370,7 @@ struct CalendarEditorSheet: View {
                     .tint(Theme.accent)
                 if hasDeadline {
                     DatePicker("기한", selection: $goalDeadline, displayedComponents: .date)
+                        .tint(Theme.accent) // 고른 날 원·흰 글자 — 진한 액센트 그대로(1.11.0 2차)
                 }
             }
         } header: {

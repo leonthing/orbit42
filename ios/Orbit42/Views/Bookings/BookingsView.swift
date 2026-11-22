@@ -307,6 +307,7 @@ struct BookingsView: View {
                             .padding(.vertical, 11)
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(Theme.accent) // 흰 글자를 얹는 버튼 바탕은 진한 액센트 그대로(1.11.0 2차)
                     .buttonBorderShape(.capsule)
                     .padding(.top, 8)
                 }
@@ -314,7 +315,7 @@ struct BookingsView: View {
                     Button(action: secondary.run) {
                         Text(secondary.title)
                             .font(.subheadline.weight(.medium))
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                     }
                     .accessibilityIdentifier("reopenGettingStarted")
                     .padding(.top, 2)
@@ -496,7 +497,7 @@ struct BookingsView: View {
                     }
                 }
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
                 .accessibilityIdentifier("pastEditButton")
             }
         }
@@ -537,7 +538,7 @@ struct BookingsView: View {
             } label: {
                 HStack(spacing: 10) {
                     Image(systemName: "archivebox")
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                     Text("보관함 (\(count))")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Theme.primaryText)
@@ -795,7 +796,7 @@ private struct HostBookingRow: View {
                     } label: {
                         Label("완료 처리", systemImage: "checkmark")
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)
                             .overlay(Capsule().stroke(Theme.accent.opacity(0.5), lineWidth: 1))
@@ -832,7 +833,7 @@ private struct RescheduleRowNotice: View {
                 systemImage: "clock.arrow.circlepath"
             )
             .font(.caption.weight(.semibold))
-            .foregroundStyle(Theme.accent)
+            .foregroundStyle(Theme.accentText)
 
             Text(proposal.whenText)
                 .font(.footnote.weight(.semibold))
@@ -854,7 +855,7 @@ private struct RescheduleRowNotice: View {
                         Spacer(minLength: 0)
                         Button("제안 취소") { onReply(.withdraw) }
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                             .buttonStyle(.borderless)
                             .disabled(isActing)
                     }
@@ -961,6 +962,7 @@ private struct AcceptTimeRequestSheet: View {
             Form {
                 Section {
                     DatePicker("시작", selection: $start, in: Date()..., displayedComponents: [.date, .hourAndMinute])
+                        .tint(Theme.accent) // 고른 날 원·흰 글자 — 진한 액센트 그대로(1.11.0 2차)
                     LabeledContent("길이", value: "\(request.durationMin)분")
                 } footer: {
                     Text("수락하면 이 시간으로 확정 예약이 생기고 \(request.requesterName)님에게 알림이 가요.")
@@ -1178,7 +1180,7 @@ private struct ArchivedBookingsView: View {
                 VStack(spacing: 12) {
                     Image(systemName: "archivebox")
                         .font(.system(size: 40, weight: .light))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                     Text("보관한 예약이 없어요")
                         .font(.headline)
                         .foregroundStyle(Theme.primaryText)

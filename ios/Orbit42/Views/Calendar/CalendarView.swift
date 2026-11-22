@@ -354,7 +354,7 @@ struct CalendarView: View {
                     Text(String(displayedYear) + "년")
                         .font(.subheadline.weight(.medium))
                 }
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
                 .frame(height: 44)
             }
             .accessibilityLabel("연간 보기")
@@ -415,7 +415,7 @@ struct CalendarView: View {
                     Text("\(calendar.component(.month, from: viewModel.selectedDate))월")
                         .font(.subheadline.weight(.medium))
                 }
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
                 .frame(height: 44)
             }
             .accessibilityLabel("월간 보기")
@@ -595,7 +595,7 @@ struct CalendarView: View {
                     .foregroundStyle(Theme.secondaryText)
                 Text("\(calendar.component(.day, from: date))")
                     .font(.subheadline.weight(isToday ? .bold : .medium))
-                    .foregroundStyle(isSelected ? Theme.primaryText : (isToday ? Theme.accent : Theme.primaryText.opacity(0.85)))
+                    .foregroundStyle(isSelected ? Theme.primaryText : (isToday ? Theme.accentText : Theme.primaryText.opacity(0.85)))
                 HStack(spacing: 3) {
                     ForEach(Array(dots.prefix(3).enumerated()), id: \.offset) { _, color in
                         Circle().fill(color).frame(width: 4, height: 4)
@@ -636,7 +636,7 @@ struct CalendarView: View {
                     Text("\(calendar.component(.month, from: shownDay))월")
                         .font(.subheadline.weight(.medium))
                 }
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
                 .frame(height: 44)
             }
             .accessibilityLabel("월간 보기")
@@ -766,7 +766,7 @@ struct CalendarView: View {
                             Task { await viewModel.loadDisplayedMonth(force: true) }
                         }
                         .fontWeight(.semibold)
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                         .accessibilityIdentifier("monthLoadRetry")
                     }
                 } else {
@@ -870,7 +870,7 @@ struct CalendarView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("\(month)월")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(isCurrentMonth ? Theme.accent : Theme.primaryText)
+                    .foregroundStyle(isCurrentMonth ? Theme.accentText : Theme.primaryText)
                 LazyVGrid(
                     columns: Array(repeating: GridItem(.flexible(), spacing: 1), count: 7),
                     spacing: 2
@@ -883,7 +883,7 @@ struct CalendarView: View {
                             && calendar.component(.day, from: Date()) == day
                         Text("\(day)")
                             .font(.system(size: 8, weight: isToday ? .bold : .regular))
-                            .foregroundStyle(isToday ? Theme.accent : Theme.secondaryText)
+                            .foregroundStyle(isToday ? Theme.accentText : Theme.secondaryText)
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -1387,7 +1387,7 @@ private struct EventRow: View {
                             if event.isInvite {
                                 Text(event.inviteStatus == "accepted" ? "참여" : "초대")
                                     .font(.caption2.weight(.medium))
-                                    .foregroundStyle(Theme.accent)
+                                    .foregroundStyle(Theme.accentText)
                                     .padding(.horizontal, 6)
                                     .padding(.vertical, 2)
                                     .background(Theme.accent.opacity(0.15), in: Capsule())
@@ -1410,7 +1410,7 @@ private struct EventRow: View {
                             if let earningText {
                                 Text(earningText)
                                     .font(.caption2.weight(.semibold))
-                                    .foregroundStyle(Theme.accent)
+                                    .foregroundStyle(Theme.accentText)
                                     .padding(.horizontal, 6)
                                     .padding(.vertical, 2)
                                     .background(Theme.accent.opacity(0.15), in: Capsule())
@@ -1509,7 +1509,7 @@ struct MorningSummaryAskCard: View {
         HStack(spacing: 10) {
             Image(systemName: "sun.max")
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
             Text("아침 8시에 오늘 일정을 알려 드릴까요?")
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(Theme.primaryText)

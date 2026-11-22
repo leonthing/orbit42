@@ -103,7 +103,7 @@ struct CalendarShareView: View {
                                 .foregroundStyle(Theme.primaryText)
                             Text("@\(member.username)")
                                 .font(.caption)
-                                .foregroundStyle(Theme.accent)
+                                .foregroundStyle(Theme.accentText)
                         }
                         Spacer(minLength: 0)
                         Text(member.roleLabel)
@@ -190,14 +190,14 @@ struct CalendarShareView: View {
                                 .foregroundStyle(Theme.primaryText)
                             Text("@\(user.username)")
                                 .font(.caption)
-                                .foregroundStyle(Theme.accent)
+                                .foregroundStyle(Theme.accentText)
                         }
                         Spacer()
                         if submittingUsername == user.username {
                             ProgressView().tint(Theme.secondaryText)
                         } else {
                             Image(systemName: "plus.circle")
-                                .foregroundStyle(Theme.accent)
+                                .foregroundStyle(Theme.accentText)
                         }
                     }
                 }

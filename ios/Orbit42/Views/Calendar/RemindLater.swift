@@ -87,7 +87,7 @@ struct RemindersListView: View {
                                 .foregroundStyle(item.missing ? Theme.secondaryText : Theme.primaryText)
                             Text("\(RemindLater.label(item.remindDate)) 다시 알림")
                                 .font(.caption)
-                                .foregroundStyle(Theme.accent)
+                                .foregroundStyle(Theme.accentText)
                             if !item.missing {
                                 Text(item.body).font(.caption).foregroundStyle(Theme.secondaryText)
                             }
@@ -99,7 +99,7 @@ struct RemindersListView: View {
                         if item.missing {
                             Button("알림 취소") { cancel(item) }
                                 .font(.subheadline.weight(.medium))
-                                .foregroundStyle(Theme.accent)
+                                .foregroundStyle(Theme.accentText)
                                 .buttonStyle(.borderless)
                         }
                     }

@@ -197,7 +197,7 @@ struct PersonProfileView: View {
                         .foregroundStyle(Theme.primaryText)
                     Text("@\(data.user.username)")
                         .font(.subheadline)
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                     HStack(spacing: 8) {
                         NavigationLink {
                             ConnectionsView(username: data.user.username, initialType: .orbiters)
@@ -260,7 +260,7 @@ struct PersonProfileView: View {
                     openURL(link.url)
                 } label: {
                     SocialIcon(kind: link.kind, size: 18)
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                         .frame(width: 34, height: 34)
                         .background(Theme.fill(0.08), in: Circle())
                 }
@@ -331,7 +331,7 @@ struct PersonProfileView: View {
                 ForEach(interests, id: \.self) { interest in
                     Text(interest)
                         .font(.caption.weight(.medium))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
                         .background(Theme.accent.opacity(0.15), in: Capsule())
@@ -375,7 +375,7 @@ struct PersonProfileView: View {
                     Text("시간 요청")
                 }
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
                 .background(Theme.accent.opacity(0.15), in: Capsule())

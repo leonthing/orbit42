@@ -55,7 +55,7 @@ struct RatingsCard: View {
                     } label: {
                         Text("모두 보기")
                             .font(.caption.weight(.medium))
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                     }
                 }
             }

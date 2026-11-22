@@ -25,7 +25,7 @@ struct CalendarInvitePicker: View {
                             .foregroundStyle(Theme.primaryText)
                         Text("@\(user.username)")
                             .font(.caption)
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                     }
                     Spacer(minLength: 0)
                     Button {
@@ -75,11 +75,11 @@ struct CalendarInvitePicker: View {
                                 .foregroundStyle(Theme.primaryText)
                             Text("@\(user.username)")
                                 .font(.caption)
-                                .foregroundStyle(Theme.accent)
+                                .foregroundStyle(Theme.accentText)
                         }
                         Spacer()
                         Image(systemName: "plus.circle")
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                     }
                 }
             }

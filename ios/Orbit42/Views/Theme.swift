@@ -26,6 +26,13 @@ enum Theme {
         light: UIColor(red: 0x4F / 255, green: 0x46 / 255, blue: 0xE5 / 255, alpha: 1),
         dark: UIColor(red: 0x63 / 255, green: 0x66 / 255, blue: 0xF1 / 255, alpha: 1)
     )
+    /// 글자·아이콘용 액센트(1.11.0 2차, 11/22 PO) — 라이트는 accent 와 같은 #4f46e5(변화 0), 다크는 #818cf8(웹 다크 --n-400 링크·강조 글자와 같다).
+    /// 다크 #6366f1 은 배경 3.88·카드 3.41·목록 줄 3.12 라 작은 글자 4.5 에 못 미쳤다 → #818cf8 은 5.81·5.10·4.67.
+    /// 버튼·선택된 날 원처럼 '바탕'에 흰 글자를 얹는 곳은 그대로 accent(#6366f1)를 쓴다 — #818cf8 위 흰 글자는 약 2.9.
+    static let accentText = dynamic(
+        light: UIColor(red: 0x4F / 255, green: 0x46 / 255, blue: 0xE5 / 255, alpha: 1),
+        dark: UIColor(red: 0x81 / 255, green: 0x8C / 255, blue: 0xF8 / 255, alpha: 1)
+    )
     /// 완료 후 만족도 하트 (1.5.2) — 중요 일정의 체크 자리 별과 헷갈리지 않게 별 대신 하트, 시스템 분홍
     static let satisfaction = Color.pink
     /// 본문 텍스트 — 다크 흰색 / 라이트 진회색

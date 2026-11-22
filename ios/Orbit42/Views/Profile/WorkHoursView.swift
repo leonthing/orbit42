@@ -105,8 +105,10 @@ struct WorkHoursView: View {
                         if day.enabled {
                             HStack(spacing: 16) {
                                 DatePicker("시작", selection: $day.start, displayedComponents: .hourAndMinute)
+                                    .tint(Theme.accent) // 고른 날 원·흰 글자 — 진한 액센트 그대로(1.11.0 2차)
                                     .font(.subheadline)
                                 DatePicker("종료", selection: $day.end, displayedComponents: .hourAndMinute)
+                                    .tint(Theme.accent) // 고른 날 원·흰 글자 — 진한 액센트 그대로(1.11.0 2차)
                                     .font(.subheadline)
                             }
                             .foregroundStyle(Theme.secondaryText)
