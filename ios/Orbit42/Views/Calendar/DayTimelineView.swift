@@ -252,7 +252,7 @@ struct DayTimelineView: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    .foregroundStyle(.white)
+                    .foregroundStyle(blockTextColor(event))
                     .padding(.leading, 3)
                     .padding(.trailing, 8)
                     .background(blockColor(event), in: RoundedRectangle(cornerRadius: 6))
@@ -441,7 +441,7 @@ struct DayTimelineView: View {
             }
             .buttonStyle(.plain)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(blockTextColor(event))
         .padding(.leading, 1)
         .padding(.trailing, 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -1028,13 +1028,22 @@ struct DayTimelineView: View {
         return title
     }
 
+    /// 블록 바탕 — 진행 중은 흰 글자 대비 4.6 되게 진하게, 완료는 옅은 바탕(1.11.0 #5, 웹과 같은 규칙 BlockPalette)
     private func blockColor(_ event: CalendarEvent) -> Color {
-        event.archived ? Color.gray : event.displayColor(in: calendars)
+        if event.archived { return Color.gray }
+        let base = event.displayColor(in: calendars)
+        return event.completed ? BlockPalette.doneBackground(base) : BlockPalette.solid(base)
+    }
+
+    /// 블록 글자 — 완료는 진한 글자(라이트)·흰 80%(다크), 나머지는 흰색
+    private func blockTextColor(_ event: CalendarEvent) -> Color {
+        if event.completed && !event.archived { return BlockPalette.doneText(event.displayColor(in: calendars)) }
+        return .white
     }
 
     private func blockOpacity(_ event: CalendarEvent) -> Double {
         if event.archived { return 0.75 }
-        if event.completed { return 0.55 }
+        // 완료는 반투명 대신 옅은 바탕 + 진한 글자(blockColor·blockTextColor) — 대비 2~3 → 6 이상(1.11.0 #5)
         if event.tentative { return 0.7 }
         // 가벼움 — 조금 옅게
         return event.importance == .low ? 0.7 : 1
