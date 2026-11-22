@@ -20,8 +20,12 @@ enum Theme {
         light: .white,
         dark: UIColor(red: 0x25 / 255, green: 0x25 / 255, blue: 0x2C / 255, alpha: 1)
     )
-    /// 액센트 인디고 (#6366f1) — 양쪽 공통
-    static let accent = Color(red: 0x63 / 255, green: 0x66 / 255, blue: 0xF1 / 255)
+    /// 액센트 인디고 — 라이트 #4f46e5(흰 글자 6.3:1) / 다크 #6366f1. 웹 브랜드 색(globals.css --n-500)과 같다(1.11.0 #2, 11/22 PO).
+    /// 예전엔 양쪽 #6366f1 이라 라이트에서 흰 글자 4.47:1 로 AA 에 조금 모자랐다.
+    static let accent = dynamic(
+        light: UIColor(red: 0x4F / 255, green: 0x46 / 255, blue: 0xE5 / 255, alpha: 1),
+        dark: UIColor(red: 0x63 / 255, green: 0x66 / 255, blue: 0xF1 / 255, alpha: 1)
+    )
     /// 완료 후 만족도 하트 (1.5.2) — 중요 일정의 체크 자리 별과 헷갈리지 않게 별 대신 하트, 시스템 분홍
     static let satisfaction = Color.pink
     /// 본문 텍스트 — 다크 흰색 / 라이트 진회색
