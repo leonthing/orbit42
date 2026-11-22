@@ -68,7 +68,7 @@ export default function PrivacyPage() {
             </p>
             <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-charcoal-500">
               <li>Google 또는 Apple 로그인으로 이미 있는 계정에 들어간 경우, 계정을 지키기 위한 로그인 보안 기록(로그인 방법, 계정을 맞춘 기준, 시각, 이메일의 해시 값)을 90일 동안 보관한다는 내용을 더합니다.</li>
-              <li>Google 사용자 데이터(11절): 명함 기능을 쓰는 경우 접근하는 Google 연락처·Drive 데이터와 사용 목적, 서비스에 저장하지 않는 것, 연결 해제 시 처리를 더하고, 처리 위탁 표의 Google 행에 Contacts·Drive API(명함)를 더합니다.</li>
+              <li>Google 사용자 데이터(11절): 명함 기능을 쓰는 경우 접근하는 Google 연락처·Drive 데이터와 사용 목적, 서비스에 저장하지 않는 것, 연결 해제 시 처리를 더하고, 처리 위탁 표의 Google 행에 Contacts·Drive API(명함)를, 외부 서비스 연동(1절)에 명함 연결을, 개인정보 국외 이전 표(5-1)의 Google 행에 명함 사진과 명함에서 읽은 연락처 정보를 더합니다.</li>
             </ul>
             <p className="mt-2 text-xs text-charcoal-400">시행일 전까지는 아래 지금의 방침이 적용됩니다.</p>
           </div>
@@ -182,6 +182,14 @@ export default function PrivacyPage() {
                 이용자의 일정 정보를 조회·생성합니다. 이용자 본인의 캘린더만
                 다루며, 서비스가 저장하는 토큰은 암호화되어 관리됩니다.
               </li>
+              {v1110 && (
+                <li>
+                  명함 기능(Google 연락처·Drive) 연결 시: 연락처 읽기/쓰기 권한과 앱이 만든 Drive
+                  파일 권한을 사용해, 이용자가 찍은 명함을 이용자 본인의 Google 연락처에 저장하고
+                  명함 사진을 이용자 본인의 Google Drive에 올립니다. 명함 사진·글자와 연락처 내용은
+                  서비스에 저장하지 않으며, 서비스가 저장하는 토큰은 암호화되어 관리됩니다.
+                </li>
+              )}
               <li>
                 캘린더에서 사람 찾기(오르빗)를 켠 경우: 이용자 본인 캘린더(Google
                 Calendar, iPhone 기기 캘린더)의 최근 6개월~향후 2개월 일정 중
@@ -392,7 +400,9 @@ export default function PrivacyPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-charcoal-800/40 align-top text-charcoal-300">
-                    {TRANSFERS.map((row) => (v1100 && row[0].startsWith("Supabase") ? [row[0], row[1], SUPABASE_ITEMS_1100, ...row.slice(3)] : row)).map((row) => (
+                    {TRANSFERS.map((row) => (v1100 && row[0].startsWith("Supabase") ? [row[0], row[1], SUPABASE_ITEMS_1100, ...row.slice(3)] : row))
+                      .map((row) => (v1110 && row[0].startsWith("Google") ? GOOGLE_TRANSFER_1110 : row))
+                      .map((row) => (
                       <tr key={row[0]}>
                         {row.map((cell, i) => (
                           <Td key={i}>{cell}</Td>
@@ -418,6 +428,8 @@ export default function PrivacyPage() {
                   등록을 쓰실 수 없습니다. 게스트로 예약하시는 경우 호스트의 Google 캘린더에
                   이름·이메일이 참석자로 들어가는 것을 원하지 않으시면 예약 전에 호스트에게
                   알려 주세요.
+                  {v1110 &&
+                    " 명함 기능을 연결하지 않으시면 명함 정보는 이전되지 않으며, 이 경우 명함을 Google 연락처에 저장하는 기능을 쓰실 수 없습니다."}
                 </li>
                 <li>
                   Apple: 앱 알림을 끄시면(앱 또는 기기 설정) 이전되지 않으며, 새 메시지는
@@ -743,7 +755,7 @@ export default function PrivacyPage() {
               {v1110 && PRIVACY_1110_EFFECTIVE_DATE && (
                 <li>
                   {PRIVACY_1110_EFFECTIVE_DATE}: Google·Apple 로그인 보안 기록 보관(90일) 추가, 명함
-                  기능의 Google 연락처·Drive 처리 추가
+                  기능의 Google 연락처·Drive 처리 추가, 외부 서비스 연동과 국외 이전 항목(Google)에 명함 추가
                 </li>
               )}
             </List>
@@ -778,6 +790,16 @@ const PROCESSORS_1110: [string, string, string][] = PROCESSORS_NEW.map(([who, wo
 // 1.10.0 시행일부터 Supabase 이전 항목에 글과 사진을 적는다
 const SUPABASE_ITEMS_1100 =
   "회원 정보, 예약·일정 기록, 예약 대화, 앱 푸시 기기 토큰, 프로필 사진, 회원이 올린 글과 사진 등 서비스에 저장되는 정보 전부";
+
+// 1.11.0 시행일부터 5-1 Google 행에 명함을 더한다(저장 전 확인 화면의 같은 사람 찾기도 이전 시점)
+const GOOGLE_TRANSFER_1110: [string, string, string, string, string, string] = [
+  "Google LLC (Google 개인정보 문의 창구)",
+  "미국 등 Google 서버 소재 국가",
+  "Google 로그인·캘린더 연동 시: 이메일, 일정 정보. 예약 시 호스트의 Google 캘린더 일정에 들어가는 게스트 이름·이메일. 명함 기능을 쓰는 경우: 명함 사진, 명함에서 읽은 이름·회사·부서·직함·전화·이메일·주소·웹사이트",
+  "Google 로그인·캘린더 연동, 일정 조회·변경, 예약 확정 시, 명함 확인 화면에서 같은 사람을 찾을 때(이름·전화·이메일), 명함을 저장할 때(사진과 확인한 내용). 명함 내용은 서비스에 저장하지 않고 전달만 합니다",
+  "로그인, 캘린더 연동, 명함을 이용자의 Google 연락처·Drive에 저장",
+  "Google 정책에 따름. 예약으로 만든 일정은 호스트의 캘린더에 남음. 명함으로 저장한 연락처와 사진은 이용자가 지울 때까지 이용자의 Google 계정에 남음",
+];
 
 // 5-1. 개인정보의 국외 이전 (LEGAL_EFFECTIVE_DATE부터)
 const TRANSFERS: [string, string, string, string, string, string][] = [
