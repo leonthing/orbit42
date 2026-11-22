@@ -41,9 +41,44 @@ final class AllDayDateOnlyUITests: XCTestCase {
         sheetTitle.tap()
         sleep(1)
         attach(app, "2-edit-after")
+        for (i, p) in app.datePickers.allElementsBoundByIndex.enumerated() { print("PICKER \(i) \(p.label) = \(p.value ?? "")") }
         app.buttons["저장"].firstMatch.tap()
         sleep(4)
         attach(app, "3-saved")
+        print("STEP saved")
+    }
+
+    /// 종일 토글만 바꿔 저장(끄기 또는 켜기). TEST_RUNNER_TOGGLE_DATE·TOGGLE_TITLE
+    func testToggleAllDay() throws {
+        let env = ProcessInfo.processInfo.environment
+        guard let token = env["DEMO_TOKEN"], let date = env["TOGGLE_DATE"], let title = env["TOGGLE_TITLE"] else {
+            throw XCTSkip("DEMO_TOKEN·TOGGLE_DATE·TOGGLE_TITLE 필요")
+        }
+        let app = XCUIApplication()
+        app.launchEnvironment["DEMO_TOKEN"] = token
+        if let base = env["API_BASE"] { app.launchEnvironment["API_BASE"] = base }
+        app.launch()
+        app.open(URL(string: "orbit42://calendar?date=\(date)")!)
+        let ev = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
+        XCTAssertTrue(ev.waitForExistence(timeout: 20), "일정이 안 보임")
+        // 시간 일정이 0시 쪽에 있으면 화면 밖 — 위로 끌어 올린다
+        for _ in 0..<4 where !ev.isHittable { app.swipeDown() }
+        ev.tap()
+        let edit = app.buttons["수정"].firstMatch
+        XCTAssertTrue(edit.waitForExistence(timeout: 10), "수정 버튼 없음")
+        edit.tap()
+        let toggle = app.switches["종일"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10), "종일 토글 없음")
+        print("TOGGLE before \(toggle.value ?? "")")
+        attach(app, "t1-before")
+        toggle.switches.firstMatch.exists ? toggle.switches.firstMatch.tap() : toggle.tap()
+        sleep(1)
+        print("TOGGLE after \(toggle.value ?? "")")
+        for (i, p) in app.datePickers.allElementsBoundByIndex.enumerated() { print("PICKER \(i) \(p.label) = \(p.value ?? "")") }
+        attach(app, "t2-after")
+        app.buttons["저장"].firstMatch.tap()
+        sleep(4)
+        attach(app, "t3-saved")
         print("STEP saved")
     }
 
