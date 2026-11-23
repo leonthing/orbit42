@@ -2,6 +2,7 @@ import sharp from "sharp";
 import { ImageResponse } from "next/og";
 import { ogDataForPost } from "@/lib/posts";
 import { storyFonts } from "@/lib/og-font";
+import { OgLogo } from "@/lib/og-logo";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,8 +25,8 @@ export async function GET(_req: Request, { params }: { params: { username: strin
   const d = await ogDataForPost(params.username, decodeURIComponent(params.slug));
   if (!d) return new Response("Not found", { status: 404 });
   const cut = (t: string, n: number) => (t.length > n ? `${t.slice(0, n).trimEnd()}…` : t);
-  // 한 줄 약 18자(56px) — 제목 없는 글은 본문 앞부분을 두 줄까지
-  const title = cut(d.title, 54) || (d.photo ? "" : cut(plain(d.body), 34)) || `${d.authorName}님의 글`;
+  // 한 줄 약 24자(56px, 한글·띄어쓰기 섞인 실측) — 제목은 두 줄(…)까지. 54자면 셋째 줄이 반쯤 잘려 보였다(11/24 실측)
+  const title = cut(d.title, 44) || (d.photo ? "" : cut(plain(d.body), 34)) || `${d.authorName}님의 글`;
   const excerpt = d.title && !d.photo ? cut(plain(d.body), 70) : "";
   const bg = d.photo
     ? `data:image/jpeg;base64,${(await sharp(d.photo).resize(1200, 630, { fit: "cover", position: "attention" }).jpeg({ quality: 78, mozjpeg: true }).toBuffer()).toString("base64")}`
@@ -48,6 +49,13 @@ export async function GET(_req: Request, { params }: { params: { username: strin
           background: bg ? "#000" : "linear-gradient(135deg, #0a0a0f 0%, #0d0d24 70%, #1e1b4b 100%)",
         }}
       >
+        {!bg && (
+          // 사진 없는 글만: 다른 OG 4곳과 같은 자리·크기의 로고(PO 11/24). 사진 글은 로고 없이
+          <div style={{ position: "absolute", top: 72, left: 80, display: "flex", alignItems: "center", gap: 14 }}>
+            <OgLogo size={48} />
+            <div style={{ fontSize: 24, fontWeight: 600, color: "#e5e5e5" }}>Orbit42</div>
+          </div>
+        )}
         {bg && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={bg} alt="" width={1200} height={630} style={{ position: "absolute", top: 0, left: 0, width: 1200, height: 630, objectFit: "cover" }} />
@@ -56,7 +64,7 @@ export async function GET(_req: Request, { params }: { params: { username: strin
           <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 360, display: "flex", background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.72) 100%)" }} />
         )}
         {title && (
-          <div style={{ display: "flex", fontSize: 56, fontWeight: 900, lineHeight: 1.25, maxWidth: 1050, overflow: "hidden", maxHeight: bg ? 140 : 210 }}>
+          <div style={{ display: "flex", fontSize: 56, fontWeight: 900, lineHeight: 1.25, maxWidth: 1050, overflow: "hidden", maxHeight: 150 }}>
             {title}
           </div>
         )}
