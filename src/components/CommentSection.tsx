@@ -1,5 +1,6 @@
 "use client";
 
+import { LineIcon } from "@/components/LineIcon";
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import type { CommentNode } from "@/lib/comments";
@@ -274,7 +275,7 @@ function CommentItem({
                   heart?.by_me ? "text-navy-400" : "text-charcoal-500"
                 }`}
               >
-                <span>❤️</span>
+                <LineIcon name="heart" filled={!!heart?.by_me} label="좋아요" className="h-3.5 w-3.5" />
                 {(heart?.count ?? 0) > 0 && <span>{heart?.count}</span>}
               </button>
             )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { LineIcon } from "@/components/LineIcon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -309,7 +310,7 @@ export function PhotoPostView({
               · 수정됨
             </span>
           )}
-          {post.pinned && <span className="text-charcoal-300">· 📌 고정</span>}
+          {post.pinned && <span className="inline-flex items-center gap-0.5 text-charcoal-300">· <LineIcon name="pin" className="h-3.5 w-3.5" /> 고정</span>}
           {!post.isPublic && <span className="rounded bg-charcoal-800/60 px-1.5 py-0.5 text-2xs text-charcoal-300">나만 보기</span>}
         </p>
         {post.title && <h1 className="text-2xl font-bold tracking-tight text-charcoal-50 md:text-3xl">{post.title}</h1>}
@@ -326,7 +327,7 @@ export function PhotoPostView({
           className="inline-flex min-h-11 items-center gap-2 rounded-full border border-charcoal-800/60 bg-charcoal-900/40 px-4 text-sm font-medium text-charcoal-100 hover:border-charcoal-700 disabled:opacity-60"
         >
           <span className={liked ? "text-pink-500" : "text-charcoal-300"} aria-hidden>
-            {liked ? "♥" : "♡"}
+            <LineIcon name="heart" filled={liked} className="h-4 w-4" />
           </span>
           <span className="tabular-nums">{likes}</span>
         </button>
