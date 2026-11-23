@@ -8,6 +8,6 @@ import { getSession } from "@/lib/auth";
  */
 export default async function CalendarHome() {
   const session = await getSession();
-  if (!session) redirect("/login");
+  if (!session) redirect(`/login?next=${encodeURIComponent("/calendar")}`);
   redirect(`/${session.username}/calendar`);
 }

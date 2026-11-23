@@ -1,14 +1,21 @@
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import { safeNext } from "@/lib/safe-next";
 import { AuthCard } from "@/components/AuthCard";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE } from "@/lib/constants";
 
-export default async function LandingPage() {
+export default async function LandingPage({
+  searchParams,
+}: {
+  searchParams?: Record<string, string | string[] | undefined>;
+}) {
   const session = await getSession();
   if (session) {
-    redirect("/calendar");
+    // 이미 로그인한 사람이 /login?next=… 로 오면 그 주소로(검사 통과 시, ⑦)
+    const next = typeof searchParams?.next === "string" ? safeNext(searchParams.next) : null;
+    redirect(next ?? "/calendar");
   }
 
   const websiteSchema = {

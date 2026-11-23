@@ -1,3 +1,4 @@
+import { NEXT_COOKIE, safeNext } from "@/lib/safe-next";
 import { googleErrorSummary } from "@/lib/google-error";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
@@ -28,34 +29,41 @@ export async function GET(request: NextRequest) {
   // state format: "signin" (existing user only) or "signin:<ref>"
   // for a fresh signup crediting a referrer username.
   if (stateRaw === "signin" || stateRaw.startsWith("signin:")) {
+    // 로그인 뒤 돌아갈 주소(⑦) — /api/auth/google 이 둔 쿠키. 성공·실패·취소 어느 쪽이든 지운다
+    const nextPath = safeNext(request.cookies.get(NEXT_COOKIE)?.value);
+    const done = (res: NextResponse) => {
+      res.cookies.set(NEXT_COOKIE, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 0, path: "/api/google/callback" });
+      return res;
+    };
     const referrerRef = stateRaw.startsWith("signin:")
       ? stateRaw.slice("signin:".length)
       : "";
     if (!code) {
-      return NextResponse.redirect(
+      return done(NextResponse.redirect(
         new URL("/?error=google_auth_failed", request.url),
-      );
+      ));
     }
     try {
       const tokens = await exchangeCode(code);
       const { email, name } = await fetchGoogleProfile(tokens);
       if (!email) {
-        return NextResponse.redirect(
+        return done(NextResponse.redirect(
           new URL("/?error=google_no_email", request.url),
-        );
+        ));
       }
       const res = await loginOrSignupWithGoogle(email, name, referrerRef || null);
       if ("error" in res) {
-        return NextResponse.redirect(
+        return done(NextResponse.redirect(
           new URL(`/?error=${encodeURIComponent(res.error)}`, request.url),
-        );
+        ));
       }
-      return NextResponse.redirect(new URL("/calendar", request.url));
+      // 새로 가입한 사람은 지금처럼 /calendar(첫 화면 안내가 거기), 있던 사람만 next 로
+      return done(NextResponse.redirect(new URL(!res.created && nextPath ? nextPath : "/calendar", request.url)));
     } catch (err) {
       console.error("google signin", googleErrorSummary(err));
-      return NextResponse.redirect(
+      return done(NextResponse.redirect(
         new URL("/?error=google_auth_failed", request.url),
-      );
+      ));
     }
   }
 

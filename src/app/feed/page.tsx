@@ -88,7 +88,7 @@ type FeedItem =
 
 export default async function FeedPage() {
   const session = await getSession();
-  if (!session) redirect("/login");
+  if (!session) redirect(`/login?next=${encodeURIComponent("/feed")}`);
 
   const [followingAll, viewerProfile, googleConnected] = await Promise.all([
     listFollowing(session.username),

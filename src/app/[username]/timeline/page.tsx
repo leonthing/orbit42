@@ -29,7 +29,7 @@ export default async function TimelinePage({
   searchParams: { scope?: string; calendarId?: string; photos?: string };
 }) {
   const session = await getSession();
-  if (!session) redirect("/login");
+  if (!session) redirect(`/login?next=${encodeURIComponent(`/${params.username}/timeline`)}`);
   if (session.username !== params.username) notFound();
   const userId = await getUserId();
   if (!userId) notFound();

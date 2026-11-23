@@ -10,6 +10,6 @@ export const dynamic = "force-dynamic";
  */
 export default async function BookingsRedirect() {
   const session = await getSession();
-  if (!session?.username) redirect("/login");
+  if (!session?.username) redirect(`/login?next=${encodeURIComponent("/bookings")}`);
   redirect(`/${session.username}/bookings`);
 }

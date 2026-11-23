@@ -10,7 +10,7 @@ export default async function SearchLayout({
   children: React.ReactNode;
 }) {
   const session = await getSession();
-  if (!session) redirect("/login");
+  if (!session) redirect(`/login?next=${encodeURIComponent("/search")}`);
   const [viewer, unread, unreadN] = await Promise.all([
     getProfile(session.username),
     unreadMessageCount(),

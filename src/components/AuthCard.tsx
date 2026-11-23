@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { safeNext } from "@/lib/safe-next";
 import { login, signup } from "@/lib/auth-actions";
 
 type Mode = "signin" | "signup";
@@ -26,6 +27,8 @@ function AuthCardInner({ initialMode }: { initialMode: Mode }) {
     .replace(/[^a-z0-9_-]/g, "");
   const urlMode = searchParams.get("mode");
   const justReset = searchParams.get("reset") === "1";
+  // 로그인 뒤 돌아갈 주소(⑦) — 검사 통과한 것만, 아니면 /calendar
+  const nextPath = safeNext(searchParams.get("next"));
   const [mode, setMode] = useState<Mode>(
     urlRef
       ? "signup"
@@ -78,7 +81,8 @@ function AuthCardInner({ initialMode }: { initialMode: Mode }) {
       setLoading(false);
       return;
     }
-    router.push("/calendar");
+    // 가입은 지금처럼 /calendar(첫 화면 안내), 로그인만 next 로
+    router.push(mode === "signin" && nextPath ? nextPath : "/calendar");
   };
 
   const input =
@@ -152,7 +156,9 @@ function AuthCardInner({ initialMode }: { initialMode: Mode }) {
         href={
           mode === "signup" && referrerRef
             ? `/api/auth/google?ref=${encodeURIComponent(referrerRef)}`
-            : "/api/auth/google"
+            : nextPath
+              ? `/api/auth/google?next=${encodeURIComponent(nextPath)}`
+              : "/api/auth/google"
         }
         className="mb-2.5 flex w-full items-center justify-center gap-2 rounded-lg bg-[#111] px-4 py-2 max-md:min-h-11 text-sm font-semibold text-white hover:bg-[#1f1f1f] ring-1 ring-black/5"
       >

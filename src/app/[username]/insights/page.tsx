@@ -73,7 +73,7 @@ export default async function InsightsPage({
   searchParams: { week?: string };
 }) {
   const session = await getSession();
-  if (!session) redirect("/login");
+  if (!session) redirect(`/login?next=${encodeURIComponent(`/${params.username}/insights`)}`);
   if (session.username !== params.username) notFound();
   const userId = await getUserId();
   if (!userId) notFound();

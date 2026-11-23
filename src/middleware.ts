@@ -72,7 +72,10 @@ export async function middleware(request: NextRequest) {
     request.cookies.get("orbit42_session")?.value,
   );
   if (!session || session.purpose) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    // 로그인 뒤 이 주소로 돌아오게(⑦) — 검사는 받는 곳·쓰는 곳에서 safeNext 로
+    const login = new URL("/login", request.url);
+    login.searchParams.set("next", pathname + request.nextUrl.search);
+    return NextResponse.redirect(login);
   }
   if (session.username !== urlUsername) {
     return NextResponse.redirect(new URL("/forbidden", request.url));

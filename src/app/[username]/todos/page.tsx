@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 /** 할 일 (1.9.0) — 웹도 만들기·고치기·지우기(묶음 B, 11/20). 일정에서 후속 할 일 만들기는 앱에서. */
 export default async function TodosPage({ params }: { params: { username: string } }) {
   const session = await getSession();
-  if (!session) redirect("/login");
+  if (!session) redirect(`/login?next=${encodeURIComponent(`/${params.username}/todos`)}`);
   if (session.username !== params.username) notFound();
   const me = await userIdOf(session.username);
   if (!me || !v190OpenFor(me)) notFound();
