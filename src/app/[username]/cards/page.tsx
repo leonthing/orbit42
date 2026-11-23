@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: { username: string 
     const { data } = await getAdminClient().from("users").select("id").eq("username", s.username).single();
     open = !!data && cardsOpenFor(data.id as string);
   }
-  return { title: open ? "명함 → 구글 연락처" : "orbit42", robots: { index: false } };
+  return { title: open ? "명함 → Google 연락처" : "orbit42", robots: { index: false } };
 }
 export const dynamic = "force-dynamic";
 
@@ -41,7 +41,7 @@ export default async function CardsPage({
   const err = searchParams?.error;
   return (
     <div className="w-full min-w-0 max-w-2xl max-md:pb-[var(--mobile-nav-pb)] md:mx-auto">
-      <h1 className="text-2xl font-bold text-charcoal-100 max-md:text-xl">명함 → 구글 연락처</h1>
+      <h1 className="text-2xl font-bold text-charcoal-100 max-md:text-xl">명함 → Google 연락처</h1>
       <p className="mt-1 text-sm text-charcoal-500">시험 기능 · 내 계정에만 보여요</p>
       {searchParams?.connected && st.connected && (
         <p role="status" className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-500">
