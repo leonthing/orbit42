@@ -44,7 +44,8 @@ export async function GET(_req: Request, { params }: { params: { username: strin
           padding: "64px 72px",
           color: "#fff",
           fontFamily: "KR",
-          background: bg ? "#000" : "linear-gradient(135deg, #0b1220 0%, #13213d 60%, #1d3461 100%)",
+          // 사진 없는 글: 다른 공유 미리보기 4곳과 같은 브랜드 남색(PO 11/23)
+          background: bg ? "#000" : "linear-gradient(135deg, #0a0a0f 0%, #0d0d24 70%, #1e1b4b 100%)",
         }}
       >
         {bg && (
