@@ -28,6 +28,7 @@ import {
   createEvent,
   updateEvent,
   deleteEvent,
+  hasTimelogPosts,
   updateGoogleEvent,
   deleteGoogleEvent,
   fetchWeekDays,
@@ -1972,12 +1973,14 @@ export default function CalendarView({
             if (detailEvent.kind !== "event") return;
             const parsed = parseWeekItemId(detailEvent.id);
             if (!parsed) return;
+            // 사진 기록(시간 기록 글)이 있으면 한 줄 더(⑧ 보완 2) — Orbit42 일정만
+            const withPost = parsed.kind === "native" && (await hasTimelogPosts(parsed.id).catch(() => false));
             const ok = await confirm({
               title: "이 일정을 삭제할까요?",
               body:
-                parsed.kind === "google"
+                (parsed.kind === "google"
                   ? `"${detailEvent.title}" 일정이 Google 캘린더에서도 삭제돼요.`
-                  : `"${detailEvent.title}" 일정이 orbit42 에서 사라져요.`,
+                  : `"${detailEvent.title}" 일정이 orbit42 에서 사라져요.`) + (withPost ? "\n이 일정에 남긴 사진 기록도 함께 지워져요." : ""),
               confirmLabel: "삭제",
               danger: true,
             });
@@ -2432,11 +2435,14 @@ function QuickEditPopover({
   }
 
   async function handleDelete() {
+    // 사진 기록(시간 기록 글)이 있으면 한 줄 더(⑧ 보완 2) — Orbit42 일정만
+    const withPost = !isGoogle && (await hasTimelogPosts(event.id).catch(() => false));
     const ok = await confirm({
       title: "이 일정을 삭제할까요?",
-      body: isGoogle
-        ? `"${event.title}" 일정이 Google 캘린더에서도 삭제돼요.`
-        : `"${event.title}" 일정이 orbit42 에서 사라져요.`,
+      body:
+        (isGoogle
+          ? `"${event.title}" 일정이 Google 캘린더에서도 삭제돼요.`
+          : `"${event.title}" 일정이 orbit42 에서 사라져요.`) + (withPost ? "\n이 일정에 남긴 사진 기록도 함께 지워져요." : ""),
       confirmLabel: "삭제",
       danger: true,
     });

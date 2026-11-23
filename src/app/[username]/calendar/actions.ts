@@ -213,6 +213,23 @@ export async function updateEvent(id: string, rawInput: Partial<EventInput>): Pr
   return { ...data, source: "local" } as Event;
 }
 
+/**
+ * 지우기 되묻기용(⑧ 보완 2): 이 Orbit42 일정(반복이면 어느 회차든)에 내가 남긴 시간 기록 글(사진 기록)이 있는지.
+ * 웹 삭제는 반복 일정이면 모든 회차를 지우므로 시리즈 전체로 본다. 내 기록만 읽는다.
+ */
+export async function hasTimelogPosts(id: string): Promise<boolean> {
+  const userId = await requireUserId();
+  const m = String(id).replace(/^native:/, "").match(/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i);
+  if (!m) return false;
+  const { data } = await getAdminClient()
+    .from("event_posts")
+    .select("event_key")
+    .eq("user_id", userId)
+    .like("event_key", `${m[1]}%`)
+    .limit(1);
+  return (data ?? []).length > 0;
+}
+
 export async function deleteEvent(id: string): Promise<void> {
   const userId = await requireUserId();
   const db = getAdminClient();
