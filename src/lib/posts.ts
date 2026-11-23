@@ -314,6 +314,33 @@ export async function listPostsForWeb(viewerId: string | null, authorId: string,
   return shape(viewerId, rows, "cover");
 }
 
+/**
+ * 피드(/feed)용 — 팔로우한 사람(과 나)의 공개 앱 글(11/27 뒤 묶음 ②). 공개 스위치가 켜졌을 때만.
+ * 글 상세와 같은 판정: 공개·숨김 아님, 비공개 프로필(본인 제외)·차단(양쪽) 빼기.
+ */
+export async function listFeedAppPosts(viewerId: string, authorIds: string[], since: Date, limit = 40): Promise<ApiPost[]> {
+  if (!postsPublic() || authorIds.length === 0) return [];
+  const [priv, blocks] = await Promise.all([
+    privateUserIds(authorIds),
+    db().from("user_blocks").select("blocker_id, blocked_id").or(`blocker_id.eq.${viewerId},blocked_id.eq.${viewerId}`),
+  ]);
+  const blocked = new Set<string>();
+  for (const b of blocks.data ?? []) blocked.add((b.blocker_id === viewerId ? b.blocked_id : b.blocker_id) as string);
+  const ids = authorIds.filter((id) => id === viewerId || (!priv.has(id) && !blocked.has(id)));
+  if (ids.length === 0) return [];
+  const { data } = await db()
+    .from("blog_posts")
+    .select(POST_COLS)
+    .eq("origin", "app")
+    .eq("published", true)
+    .is("hidden_at", null)
+    .in("user_id", ids)
+    .gte("published_at", since.toISOString())
+    .order("published_at", { ascending: false })
+    .limit(Math.min(limit, 60));
+  return shape(viewerId, (data ?? []) as unknown as PostRow[], "cover");
+}
+
 /** 공개 스위치가 켜졌을 때만: 사이트맵·RSS 용 공개 앱 글(사진 없이) */
 export async function listPublicAppPostsForFeeds(authorId?: string, limit = 5000) {
   const { postsPublic } = await import("@/lib/posts-access");

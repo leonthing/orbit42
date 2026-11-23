@@ -4,7 +4,7 @@ import { PrivateProfileScreen } from "@/components/PrivateProfileScreen";
 import { safeSocialLinks } from "@/lib/social-links";
 import { contactIcons, evenRowStyle } from "@/components/SocialIcon";
 import { socialIconFor } from "@/components/SocialIcon";
-import { toGridPost } from "@/components/posts/PhotoPostGrid";
+import { PhotoPostGrid, toGridPost } from "@/components/posts/PhotoPostGrid";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonClasses } from "@/components/PendingButton";
@@ -153,6 +153,12 @@ export default async function PublicProfile({
   {
     const { postsVisibleTo, postsOpenFor } = await import("@/lib/posts-access");
     postsUnified = guestPreview ? postsVisibleTo(null) : isOwner ? postsOpenFor(viewerUid) : postsVisibleTo(viewerUid);
+  }
+  // 주인 '포스트' 탭의 앱 글·사진(11/27 뒤 묶음 ①) — 공개 스위치(POSTS_PUBLIC)가 켜졌을 때만. 주인이라 나만 보기·임시 저장도 보인다
+  let ownAppPosts: Awaited<ReturnType<typeof import("@/lib/posts").listPostsForWeb>> = [];
+  if (isOwner && !guestPreview && authorId && viewerUid === authorId) {
+    const { postsPublic } = await import("@/lib/posts-access");
+    if (postsPublic()) ownAppPosts = await (await import("@/lib/posts")).listPostsForWeb(viewerUid, authorId, 12);
   }
   if (asVisitor && authorId) {
     const { listPostsForWeb } = await import("@/lib/posts");
@@ -591,7 +597,7 @@ export default async function PublicProfile({
           tabs={[
             { key: "overview", label: "홈" },
             { key: "slots", label: "예약 링크", count: slots.length },
-            { key: "posts", label: "포스트", count: myFeedPosts.length },
+            { key: "posts", label: "포스트", count: myFeedPosts.length + ownAppPosts.length },
           ]}
           overview={
             <div className="space-y-4">
@@ -695,14 +701,29 @@ export default async function PublicProfile({
             )
           }
           posts={
-            myFeedPosts.length > 0 ? (
-              <PostsList
-                posts={myFeedPosts}
-                username={params.username}
-                isOwner={isOwner}
-                session={session}
-                feedPostReactions={feedPostReactions}
-              />
+            myFeedPosts.length > 0 || ownAppPosts.length > 0 ? (
+              <div className="space-y-6">
+                {ownAppPosts.length > 0 && (
+                  <section className="space-y-3" data-testid="ownAppPosts">
+                    <div className="flex items-baseline justify-between">
+                      <h2 className="text-lg font-semibold text-charcoal-100">글·사진</h2>
+                      <Link href={`/${params.username}/blog`} className="text-xs text-navy-400 hover:underline">
+                        모두 보기 →
+                      </Link>
+                    </div>
+                    <PhotoPostGrid username={params.username} posts={ownAppPosts.map(toGridPost)} owner />
+                  </section>
+                )}
+                {myFeedPosts.length > 0 && (
+                  <PostsList
+                    posts={myFeedPosts}
+                    username={params.username}
+                    isOwner={isOwner}
+                    session={session}
+                    feedPostReactions={feedPostReactions}
+                  />
+                )}
+              </div>
             ) : (
               <p className="rounded-xl border border-dashed border-charcoal-800/60 bg-charcoal-900/20 px-6 py-12 text-center text-sm text-charcoal-500">
                 아직 쓴 글이 없어요.{" "}

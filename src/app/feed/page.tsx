@@ -10,6 +10,7 @@ import { listFollowing } from "@/lib/follows";
 import { getPublicEvents } from "@/lib/public-calendar";
 import { getReactionsForMany } from "@/lib/reactions";
 import { listFeedPostsByAuthors } from "@/lib/feed-posts";
+import { listFeedAppPosts } from "@/lib/posts";
 import { isGoogleCalendarConnected } from "@/app/[username]/calendar/actions";
 import { ReactionStrip } from "@/components/ReactionStrip";
 import { ComposeBox } from "@/components/ComposeBox";
@@ -61,6 +62,18 @@ type FeedItem =
       auction_ends_at: string | null;
       current_high_bid_cents: number | null;
       bid_count: number;
+    }
+  | {
+      // 앱 글·사진(1.10.0, origin 'app') — 공개 스위치가 켜졌을 때만(11/27 뒤 묶음 ②)
+      kind: "app_post";
+      id: string;
+      timestamp: string;
+      author: Author;
+      title: string;
+      body: string;
+      slug: string;
+      cover_url: string | null;
+      photo_count: number;
     }
   | {
       kind: "feed_post";
@@ -119,7 +132,7 @@ export default async function FeedPage() {
   const eventsHorizon = new Date(now.getTime() + 14 * 24 * 60 * 60_000);
   const recentSince = new Date(now.getTime() - 14 * 24 * 60 * 60_000);
 
-  const [postsRes, slotsRes, feedPostsRes, eventLists] = await Promise.all([
+  const [postsRes, slotsRes, feedPostsRes, eventLists, appPosts] = await Promise.all([
     db
       .from("blog_posts")
       .select("id, slug, title, excerpt, cover_image, published_at, user_id")
@@ -166,6 +179,7 @@ export default async function FeedPage() {
           }
         }),
     ),
+    viewerId ? listFeedAppPosts(viewerId, authorIds, recentSince, 40) : Promise.resolve([]),
   ]);
 
   const items: FeedItem[] = [];
@@ -220,6 +234,22 @@ export default async function FeedPage() {
       current_high_bid_cents:
         (s.current_high_bid_cents as number | null) ?? null,
       bid_count: bidCountsBySlot.get(s.id as string) ?? 0,
+    });
+  }
+  const authorByName = new Map(Array.from(authorMap.values()).map((a) => [a.username, a]));
+  for (const ap of appPosts) {
+    const author = authorByName.get(ap.author.username);
+    if (!author || !ap.publishedAt) continue;
+    items.push({
+      kind: "app_post",
+      id: ap.id,
+      timestamp: ap.publishedAt,
+      author,
+      title: ap.title,
+      body: ap.body,
+      slug: ap.slug,
+      cover_url: ap.photos[0]?.url ?? null,
+      photo_count: ap.photoCount,
     });
   }
   for (const fp of feedPostsRes) {
@@ -600,6 +630,24 @@ function EntryBody({
 
       {item.kind === "slot" && <FeedSlotCard item={item} username={author.username} />}
 
+      {item.kind === "app_post" && (
+        <Link href={`/${author.username}/blog/${encodeURIComponent(item.slug)}`} className="mt-3 block" data-testid="feedAppPost">
+          {item.cover_url && (
+            <div className="relative mb-2 aspect-square max-h-96 overflow-hidden rounded-xl border border-charcoal-800/60 bg-charcoal-800/30 sm:aspect-video">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={item.cover_url} alt="" className="h-full w-full object-cover" loading="lazy" />
+              {item.photo_count > 1 && (
+                <span className="absolute right-2 top-2 rounded bg-black/60 px-1.5 py-0.5 text-2xs font-semibold text-white">
+                  사진 {item.photo_count}장
+                </span>
+              )}
+            </div>
+          )}
+          {item.title && <p className="text-base font-semibold text-charcoal-100 hover:text-navy-300">{item.title}</p>}
+          {item.body && <p className="mt-1 line-clamp-3 whitespace-pre-line text-sm text-charcoal-300">{item.body}</p>}
+        </Link>
+      )}
+
       {item.kind === "feed_post" && (
         <div className="mt-3 space-y-3">
           {item.attached_event_id && (
@@ -651,7 +699,7 @@ function EntryBody({
         </div>
       )}
 
-      <div className="mt-3">
+      {item.kind !== "app_post" && <div className="mt-3">
         <ReactionStrip
           target_type={item.kind === "feed_post" ? "feed_post" : item.kind}
           target_id={item.id}
@@ -659,7 +707,7 @@ function EntryBody({
           loggedIn
           size="sm"
         />
-      </div>
+      </div>}
 
       {item.kind === "feed_post" && (
         <CommentSection
@@ -691,6 +739,11 @@ function KindBadge({ kind }: { kind: FeedItem["kind"] }) {
       label: "글",
       color:
         "bg-charcoal-800/15 text-charcoal-200 ring-1 ring-charcoal-300 dark:bg-charcoal-800/60 dark:text-charcoal-100 dark:ring-charcoal-700",
+    },
+    app_post: {
+      label: "글·사진",
+      color:
+        "bg-navy-400/15 text-navy-700 ring-1 ring-navy-400/40 dark:text-navy-200 dark:ring-navy-400/30",
     },
     post: {
       label: "긴 글",
