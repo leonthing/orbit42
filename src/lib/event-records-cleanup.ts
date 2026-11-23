@@ -76,13 +76,13 @@ export async function deleteEventRecords(userId: string, target: RecordsTarget):
 }
 
 /**
- * 예약 취소·결제 만료로 예약에 딸린 일정(호스트·게스트 사본)을 지울 때 — 지울 일정의 주인·id 를 먼저 읽고,
- * 삭제가 성공한 뒤에만 각자의 기록을 지운다.
+ * 예약 취소·결제 만료로 예약에 딸린 일정(호스트·게스트 사본)을 지울 때 — 삭제가 돌려준(실제로 지워진) 행의
+ * 주인·id 로만 각자의 기록을 지운다.
  */
 export async function deleteBookingEvents(bookingId: string): Promise<void> {
   const db = getAdminClient();
-  const { data: rows } = await db.from("events").select("id, user_id").eq("booking_id", bookingId);
-  const { error } = await db.from("events").delete().eq("booking_id", bookingId);
+  // 실제로 지워진 행만(되돌려 받은 id·주인) 정리한다
+  const { data: rows, error } = await db.from("events").delete().eq("booking_id", bookingId).select("id, user_id");
   if (error) {
     console.error("deleteBookingEvents", errorSummary(error));
     return;

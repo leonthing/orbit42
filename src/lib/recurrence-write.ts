@@ -10,7 +10,7 @@
  * - 모두      : master(recurringEventId)를 patch/delete. 이후 모두는 하지 않는다(시리즈가 쪼개져 되돌리기 어려움).
  * 참석자 알림(sendUpdates=all)은 앱 확인 창을 거친 notifyAttendees=true 일 때만.
  */
-import { deleteEventRecords } from "@/lib/event-records-cleanup";
+import { deleteEventRecords, type RecordsTarget } from "@/lib/event-records-cleanup";
 import { getAdminClient } from "@/lib/supabase";
 import { deleteEarningsForEvents } from "@/lib/event-earnings-cleanup";
 import {
@@ -154,7 +154,7 @@ export async function patchNativeOccurrence(userId: string, occId: string, patch
 export async function deleteNativeOccurrence(userId: string, occId: string) {
   const occ = parseOccurrenceId(occId);
   if (!occ) throw new Error("반복 회차가 아니에요.");
-  await loadSeries(userId, occ.seriesId);
+  const series = await loadSeries(userId, occ.seriesId);
   const db = getAdminClient();
   const { error } = await db.from("event_recurrence_exceptions").upsert(
     { event_id: occ.seriesId, original_start: occ.originalStart.toISOString(), cancelled: true, updated_at: new Date().toISOString() },
@@ -162,7 +162,8 @@ export async function deleteNativeOccurrence(userId: string, occId: string) {
   );
   if (error) throw new Error("이 회차를 지우지 못했어요.");
   await deleteEarningsForEvents(userId, { keys: [occId] });
-  await deleteEventRecords(userId, { keys: [occId] }); // ⑧
+  await deleteEventRecords(series.user_id, { keys: [occId] }); // ⑧ 일정 주인의 기록
+  if (series.user_id !== userId) await deleteEventRecords(userId, { keys: [occId] }); // 함께 쓰는 캘린더에서 지운 사람의 기록
 }
 
 /**
@@ -221,13 +222,19 @@ export async function patchNativeSeries(
   }
 }
 
+/** ⑧ 정리 대상: 일정 주인의 기록 + (함께 쓰는 캘린더에서 남이 지웠으면) 지운 사람의 기록 */
+async function cleanupFor(series: SeriesRow, userId: string, target: RecordsTarget) {
+  await deleteEventRecords(series.user_id, target);
+  if (series.user_id !== userId) await deleteEventRecords(userId, target);
+}
+
 /** 모두 지우기 */
 export async function deleteNativeSeries(userId: string, seriesId: string) {
-  await loadSeries(userId, seriesId);
-  const { error } = await getAdminClient().from("events").delete().eq("id", seriesId);
+  const series = await loadSeries(userId, seriesId);
+  const { data: removed, error } = await getAdminClient().from("events").delete().eq("id", seriesId).select("id");
   if (error) throw new Error("반복 일정을 지우지 못했어요.");
   await deleteEarningsForEvents(userId, { seriesId });
-  await deleteEventRecords(userId, { seriesId }); // ⑧
+  if ((removed ?? []).length > 0) await cleanupFor(series, userId, { seriesId }); // ⑧ 실제로 지워졌을 때만
 }
 
 /** 원래 규칙을 그 회차 전까지로 자른다 — COUNT 는 UNTIL 로 바꾼다. 남는 회차가 없으면 null. */
@@ -332,22 +339,22 @@ export async function deleteNativeFollowing(userId: string, occId: string) {
   const db = getAdminClient();
   const cut = truncateRule(series, occ.originalStart);
   if (!cut) {
-    const { error } = await db.from("events").delete().eq("id", series.id);
+    const { data: removed, error } = await db.from("events").delete().eq("id", series.id).select("id");
     if (error) throw new Error("반복 일정을 지우지 못했어요.");
     await deleteEarningsForEvents(userId, { seriesId: series.id });
-    await deleteEventRecords(userId, { seriesId: series.id }); // ⑧
+    if ((removed ?? []).length > 0) await cleanupFor(series, userId, { seriesId: series.id }); // ⑧
     return;
   }
-  const { error: cutErr } = await db.from("events").update({
+  const { data: cutRows, error: cutErr } = await db.from("events").update({
     rrule: cut,
     recurrence_until: computeRecurrenceUntil(new Date(series.start_at), cut, series.all_day)?.toISOString() ?? null,
     updated_at: new Date().toISOString(),
-  }).eq("id", series.id);
+  }).eq("id", series.id).select("id");
   if (cutErr) throw new Error("이후 회차를 지우지 못했어요.");
   await db.from("event_recurrence_exceptions").delete().eq("event_id", series.id).gte("original_start", occ.originalStart.toISOString());
   await deleteEarningsForEvents(userId, { seriesId: series.id, from: occ.originalStart, includeSeriesKey: false });
   // ⑧ 지워지는 회차 키의 행만 — 남는 앞 회차(와 시리즈 기본 키)의 완료·글은 그대로
-  await deleteEventRecords(userId, { seriesId: series.id, from: occ.originalStart, includeSeriesKey: false });
+  if ((cutRows ?? []).length > 0) await cleanupFor(series, userId, { seriesId: series.id, from: occ.originalStart, includeSeriesKey: false });
 }
 
 /** 시리즈 정보 — 수정 화면의 반복 선택값 */

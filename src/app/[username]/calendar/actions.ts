@@ -216,16 +216,18 @@ export async function updateEvent(id: string, rawInput: Partial<EventInput>): Pr
 export async function deleteEvent(id: string): Promise<void> {
   const userId = await requireUserId();
   const db = getAdminClient();
-  const { error } = await db
+  const { data: removed, error } = await db
     .from("events")
     .delete()
     .eq("id", id)
-    .eq("user_id", userId);
+    .eq("user_id", userId)
+    .select("id");
   if (error) throw new Error(error.message);
   // 지운 일정(반복이면 모든 회차)의 수익 기록도 같이 — 리포트에 남지 않게
   await deleteEarningsForEvents(userId, { seriesId: id });
-  // 완료·중요도·별점·알림·시간 기록 글도(⑧) — 삭제가 성공한 뒤에만
-  await deleteEventRecords(userId, { seriesId: id });
+  // 완료·중요도·별점·알림·시간 기록 글도(⑧) — 일정 행이 실제로 지워졌을 때만.
+  // 남의 일정 id 로 부르면 0행 삭제라 정리하지 않는다(그 id 에 남긴 부른 사람의 기록을 지우지 않게, PO 11/24)
+  if ((removed ?? []).length > 0) await deleteEventRecords(userId, { seriesId: id });
 }
 
 /**
