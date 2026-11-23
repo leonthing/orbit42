@@ -633,7 +633,7 @@ function EntryBody({
       {item.kind === "app_post" && (
         <Link href={`/${author.username}/blog/${encodeURIComponent(item.slug)}`} className="mt-3 block" data-testid="feedAppPost">
           {item.cover_url && (
-            <div className="relative mb-2 aspect-square max-h-96 overflow-hidden rounded-xl border border-charcoal-800/60 bg-charcoal-800/30 sm:aspect-video">
+            <div className="relative mb-2 aspect-video overflow-hidden rounded-xl border border-charcoal-800/60 bg-charcoal-800/30">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={item.cover_url} alt="" className="h-full w-full object-cover" loading="lazy" />
               {item.photo_count > 1 && (
