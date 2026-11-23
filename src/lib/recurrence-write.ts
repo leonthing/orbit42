@@ -10,6 +10,7 @@
  * - 모두      : master(recurringEventId)를 patch/delete. 이후 모두는 하지 않는다(시리즈가 쪼개져 되돌리기 어려움).
  * 참석자 알림(sendUpdates=all)은 앱 확인 창을 거친 notifyAttendees=true 일 때만.
  */
+import { deleteEventRecords } from "@/lib/event-records-cleanup";
 import { getAdminClient } from "@/lib/supabase";
 import { deleteEarningsForEvents } from "@/lib/event-earnings-cleanup";
 import {
@@ -161,6 +162,7 @@ export async function deleteNativeOccurrence(userId: string, occId: string) {
   );
   if (error) throw new Error("이 회차를 지우지 못했어요.");
   await deleteEarningsForEvents(userId, { keys: [occId] });
+  await deleteEventRecords(userId, { keys: [occId] }); // ⑧
 }
 
 /**
@@ -225,6 +227,7 @@ export async function deleteNativeSeries(userId: string, seriesId: string) {
   const { error } = await getAdminClient().from("events").delete().eq("id", seriesId);
   if (error) throw new Error("반복 일정을 지우지 못했어요.");
   await deleteEarningsForEvents(userId, { seriesId });
+  await deleteEventRecords(userId, { seriesId }); // ⑧
 }
 
 /** 원래 규칙을 그 회차 전까지로 자른다 — COUNT 는 UNTIL 로 바꾼다. 남는 회차가 없으면 null. */
@@ -329,17 +332,22 @@ export async function deleteNativeFollowing(userId: string, occId: string) {
   const db = getAdminClient();
   const cut = truncateRule(series, occ.originalStart);
   if (!cut) {
-    await db.from("events").delete().eq("id", series.id);
+    const { error } = await db.from("events").delete().eq("id", series.id);
+    if (error) throw new Error("반복 일정을 지우지 못했어요.");
     await deleteEarningsForEvents(userId, { seriesId: series.id });
+    await deleteEventRecords(userId, { seriesId: series.id }); // ⑧
     return;
   }
-  await db.from("events").update({
+  const { error: cutErr } = await db.from("events").update({
     rrule: cut,
     recurrence_until: computeRecurrenceUntil(new Date(series.start_at), cut, series.all_day)?.toISOString() ?? null,
     updated_at: new Date().toISOString(),
   }).eq("id", series.id);
+  if (cutErr) throw new Error("이후 회차를 지우지 못했어요.");
   await db.from("event_recurrence_exceptions").delete().eq("event_id", series.id).gte("original_start", occ.originalStart.toISOString());
   await deleteEarningsForEvents(userId, { seriesId: series.id, from: occ.originalStart, includeSeriesKey: false });
+  // ⑧ 지워지는 회차 키의 행만 — 남는 앞 회차(와 시리즈 기본 키)의 완료·글은 그대로
+  await deleteEventRecords(userId, { seriesId: series.id, from: occ.originalStart, includeSeriesKey: false });
 }
 
 /** 시리즈 정보 — 수정 화면의 반복 선택값 */

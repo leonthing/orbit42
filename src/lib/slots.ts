@@ -1,4 +1,5 @@
 // 일반 서버 모듈 — 서버 액션 아님(보안-6). 클라이언트용은 *-actions.ts
+import { deleteBookingEvents } from "@/lib/event-records-cleanup";
 import { nfc } from "@/lib/nfc";
 import { errorSummary } from "@/lib/log-safe";
 import { googleErrorSummary } from "@/lib/google-error";
@@ -1639,7 +1640,7 @@ export async function updateBookingStatus(
   // - confirmed → flip the native mirrors from tentative (dashed) to solid.
   if (status === "canceled") {
     await removeBookingCalendarEvent(id);
-    await db.from("events").delete().eq("booking_id", id);
+    await deleteBookingEvents(id); // 딸린 기록도(⑧)
   } else if (status === "confirmed") {
     await db
       .from("events")
@@ -2614,7 +2615,7 @@ export async function cancelBookingAsGuest(
   await logBookingEvent({ bookingId, ...guestActorLog(actor), action: "status", fromStatus: booking.status as string, toStatus: "canceled" });
 
   await removeBookingCalendarEvent(bookingId);
-  await db.from("events").delete().eq("booking_id", bookingId);
+  await deleteBookingEvents(bookingId); // 딸린 기록도(⑧)
 
   // Notify host.
   try {

@@ -1,3 +1,4 @@
+import { deleteBookingEvents } from "@/lib/event-records-cleanup";
 import { errorSummary } from "@/lib/log-safe";
 import { getAdminClient } from "@/lib/supabase";
 import { createNotification } from "@/lib/notifications";
@@ -51,7 +52,7 @@ export async function expireUnpaidBookings(): Promise<{ expired: number }> {
     expired += 1;
 
     await removeBookingCalendarEvent(b.id);
-    await db.from("events").delete().eq("booking_id", b.id);
+    await deleteBookingEvents(b.id); // 딸린 기록도(⑧)
     if (b.availability_id) {
       await db.from("slot_availabilities").update({ booked_count: 0 }).eq("id", b.availability_id);
     }

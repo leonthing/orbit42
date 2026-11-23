@@ -1,5 +1,6 @@
 "use server";
 
+import { deleteEventRecords } from "@/lib/event-records-cleanup";
 import { googleErrorSummary, isDateOnly } from "@/lib/google-error";
 import { inclusiveAllDayEndToGoogle } from "@/lib/calendar-events";
 
@@ -223,6 +224,8 @@ export async function deleteEvent(id: string): Promise<void> {
   if (error) throw new Error(error.message);
   // 지운 일정(반복이면 모든 회차)의 수익 기록도 같이 — 리포트에 남지 않게
   await deleteEarningsForEvents(userId, { seriesId: id });
+  // 완료·중요도·별점·알림·시간 기록 글도(⑧) — 삭제가 성공한 뒤에만
+  await deleteEventRecords(userId, { seriesId: id });
 }
 
 /**
