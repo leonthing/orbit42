@@ -1,4 +1,5 @@
 // 일반 서버 모듈 — 서버 액션 아님(보안-6). 클라이언트용은 *-actions.ts
+import { nfc } from "@/lib/nfc";
 import { getAdminClient } from "@/lib/supabase";
 import { likeContains, pgrstQuote } from "@/lib/like";
 
@@ -27,7 +28,7 @@ export type SearchResult = {
  * '검색과 프로필 조회, 다른 사람의 오르빗에서 숨겨져요'와 같은 약속(11/21). 본인(viewer)은 예외.
  */
 export async function searchAll(q: string, viewer?: string | null): Promise<SearchResult> {
-  const query = q.trim();
+  const query = nfc(q).trim(); // NFD 검색어(붙여 넣기)도 NFC 로 저장된 글을 찾게
   if (query.length < 1) return { users: [], slots: [] };
   const db = getAdminClient();
 

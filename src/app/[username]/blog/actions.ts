@@ -1,5 +1,6 @@
 "use server";
 
+import { nfc } from "@/lib/nfc";
 import { pickKeys } from "@/lib/pick-keys";
 import { getAdminClient } from "@/lib/supabase";
 import { requireUserId, getUserId } from "@/lib/db";
@@ -127,7 +128,7 @@ export async function createBlogPost(data?: { title?: string }) {
   const userId = await requireUserId();
   const db = getAdminClient();
 
-  const title = data?.title || "새 글";
+  const title = nfc(data?.title) || "새 글";
   let slug = slugify(title);
 
   // Check slug uniqueness, append suffix if needed
@@ -180,6 +181,10 @@ export async function updateBlogPost(
   data = pickKeys<BlogPost, "title" | "content" | "excerpt" | "slug" | "tags" | "cover_image">(data, [
     "title", "content", "excerpt", "slug", "tags", "cover_image",
   ]);
+  // 검색에 쓰는 칸은 NFC 로(⑥)
+  if (data.title !== undefined) data.title = nfc(data.title);
+  if (data.content !== undefined) data.content = nfc(data.content);
+  if (Array.isArray(data.tags)) data.tags = data.tags.map((t) => nfc(t));
   const db = getAdminClient();
 
   // Renaming the slug? Remember the old one so existing links 301 to

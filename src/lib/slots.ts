@@ -1,4 +1,5 @@
 // 일반 서버 모듈 — 서버 액션 아님(보안-6). 클라이언트용은 *-actions.ts
+import { nfc } from "@/lib/nfc";
 import { errorSummary } from "@/lib/log-safe";
 import { googleErrorSummary } from "@/lib/google-error";
 import { revalidatePath } from "next/cache";
@@ -402,7 +403,7 @@ export async function createSlot(input: SlotInput) {
     .insert({
       host_id: userId,
       slug,
-      title: input.title,
+      title: nfc(input.title),
       description: input.description ?? null,
       duration_min: input.duration_min,
       price_cents: input.price_cents,
@@ -533,6 +534,7 @@ export async function updateSlot(id: string, patch: Partial<SlotInput>) {
   for (const f of fields) {
     if (patch[f] !== undefined) updateData[f] = patch[f];
   }
+  if (typeof updateData.title === "string") updateData.title = nfc(updateData.title);
   // 예약이 들어오면 이 캘린더에 일정이 생긴다 — 내 캘린더만(보안-7, createSlot 과 같은 규칙)
   if (typeof updateData.calendar_id === "string" && updateData.calendar_id) {
     const { data: cal } = await db

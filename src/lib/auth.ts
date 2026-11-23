@@ -1,4 +1,5 @@
 // 일반 서버 모듈 — 서버 액션 아님(보안-6). 클라이언트용은 *-actions.ts
+import { nfc } from "@/lib/nfc";
 import { errorSummary } from "@/lib/log-safe";
 import { cookies, headers } from "next/headers";
 import { idForEmail } from "@/lib/email-lookup";
@@ -98,7 +99,7 @@ export async function signup(
   const { error } = await db.rpc("create_user", {
     p_username: username,
     p_password: password,
-    p_display_name: displayName || username,
+    p_display_name: nfc(displayName) || username,
   });
 
   if (error) {
@@ -208,7 +209,7 @@ async function oauthLoginOrSignup(profile: {
   const { error: createErr } = await db.rpc("create_user", {
     p_username: username,
     p_password: randomPassword,
-    p_display_name: profile.displayName || username,
+    p_display_name: nfc(profile.displayName) || username, // Google·Apple 이름은 NFD 로 올 수 있다
   });
   if (createErr) {
     console.error("oauth signup create_user", errorSummary(createErr));
@@ -447,7 +448,7 @@ export async function updateProfile(
 
   const db = getAdminClient();
   const updateData: Record<string, unknown> = {
-    display_name: displayName,
+    display_name: nfc(displayName),
     updated_at: new Date().toISOString(),
   };
   if (birthDate !== undefined) {

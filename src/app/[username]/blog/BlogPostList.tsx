@@ -59,12 +59,14 @@ export default function BlogPostList({ initialPosts, legacy = false }: { initial
     if (filter === "published") result = result.filter((p) => p.published);
     if (filter === "draft") result = result.filter((p) => !p.published);
     if (search.trim()) {
-      const q = search.toLowerCase();
+      // 양쪽 NFC(자모 풀린 글도 찾게, ⑥)
+      const n = (x: string) => x.normalize("NFC").toLowerCase();
+      const q = n(search);
       result = result.filter(
         (p) =>
-          p.title.toLowerCase().includes(q) ||
-          p.content.toLowerCase().includes(q) ||
-          p.tags.some((t) => t.toLowerCase().includes(q))
+          n(p.title).includes(q) ||
+          n(p.content).includes(q) ||
+          p.tags.some((t) => n(t).includes(q))
       );
     }
     return result;

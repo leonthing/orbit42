@@ -1,6 +1,7 @@
 // 일반 서버 모듈 — 서버 액션 아님. 글·사진(1.10.0) 앱 API 의 본체 (/api/v1/posts/*).
 // 설계: 업무기록/설계_1.10.0_블로그사진.md. 글은 blog_posts(origin 'app'), 사진은 post_photos + 비공개 버킷.
 // 시험 기간: 보는 사람·쓰는 사람 모두 허용 목록(posts-access)만. 웹 공개 경로에는 'app' 글이 나가지 않는다.
+import { nfc } from "@/lib/nfc";
 import { privateUserIds } from "@/lib/profile-privacy";
 import { errorSummary } from "@/lib/log-safe";
 import { randomBytes, randomUUID } from "crypto";
@@ -90,7 +91,7 @@ function cleanText(v: unknown, max: number): string | null {
   if (typeof v !== "string") return null;
   // 제어 문자(줄바꿈·탭 제외) 제거, 앞뒤 공백 정리
   // eslint-disable-next-line no-control-regex
-  return v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim().slice(0, max);
+  return nfc(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim().slice(0, max);
 }
 
 async function authorsOf(ids: string[]): Promise<Map<string, Author>> {
