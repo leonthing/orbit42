@@ -553,6 +553,10 @@ export async function updateSlot(id: string, patch: Partial<SlotInput>) {
       updateData.location_detail = normalized[0] ?? null;
     }
   }
+  // 사진을 바꾸면 빠진 옛 사진 파일을 지운다(⑨) — 바꾸기 전 목록을 먼저 읽어 둔다
+  const prevImages = patch.image_urls !== undefined
+    ? (((await db.from("time_slots").select("image_urls").eq("id", id).eq("host_id", userId).maybeSingle()).data?.image_urls as string[] | null) ?? [])
+    : [];
   const { data: updated, error } = await db
     .from("time_slots")
     .update(updateData)
@@ -562,6 +566,14 @@ export async function updateSlot(id: string, patch: Partial<SlotInput>) {
     .select("id");
   if (error) return { error: "수정 실패" };
   if (!updated?.length) return { error: "예약 링크를 찾을 수 없어요." };
+  if (patch.image_urls !== undefined) {
+    const kept = new Set(patch.image_urls ?? []);
+    const removed = prevImages.filter((u) => !kept.has(u));
+    if (removed.length) {
+      const { removeSlotImagesIfUnused } = await import("@/lib/storage-cleanup");
+      await removeSlotImagesIfUnused(userId, removed);
+    }
+  }
   revalidatePath("/", "layout");
   return { success: true };
 }
@@ -793,8 +805,14 @@ export async function deleteSlot(id: string) {
       bookingCount,
     };
   }
-  const { error } = await db.from("time_slots").delete().eq("id", id).eq("host_id", userId);
+  const { data: gone, error } = await db.from("time_slots").delete().eq("id", id).eq("host_id", userId).select("image_urls");
   if (error) return { error: "삭제 실패" };
+  // 지운 링크의 사진 파일(⑨) — 내 다른 링크(복사본)가 같은 사진을 쓰면 남긴다
+  const imgs = (gone ?? []).flatMap((r) => (r.image_urls as string[] | null) ?? []);
+  if (imgs.length) {
+    const { removeSlotImagesIfUnused } = await import("@/lib/storage-cleanup");
+    await removeSlotImagesIfUnused(userId, imgs);
+  }
   revalidatePath("/", "layout");
   return { success: true };
 }

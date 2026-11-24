@@ -124,20 +124,17 @@ export async function DELETE(
   }
 
   const db = getAdminClient();
-  const marker = `/object/public/${BUCKET}/`;
-  const idx = url.indexOf(marker);
-  if (idx >= 0) {
-    const key = decodeURIComponent(url.slice(idx + marker.length));
-    if (key.startsWith(`${userId}/`)) {
-      await db.storage.from(BUCKET).remove([key]);
-    }
-  }
   const next = (slot.image_urls ?? []).filter((u) => u !== url);
   const { error } = await db
     .from("time_slots")
     .update({ image_urls: next, updated_at: new Date().toISOString() })
     .eq("id", params.id)
     .eq("host_id", userId);
+  // 파일은 주소를 뺀 뒤에(⑨) — 내가 복사한 다른 링크가 같은 사진을 쓰면 남긴다
+  if (!error) {
+    const { removeSlotImagesIfUnused } = await import("@/lib/storage-cleanup");
+    await removeSlotImagesIfUnused(userId, [url]);
+  }
   if (error) {
     return Response.json({ error: "저장에 실패했어요." }, { status: 400 });
   }

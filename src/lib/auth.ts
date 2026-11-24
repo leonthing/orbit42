@@ -369,7 +369,7 @@ export async function uploadAvatar(formData: FormData) {
   const db = getAdminClient();
   const { data: user } = await db
     .from("users")
-    .select("id")
+    .select("id, avatar_url")
     .eq("username", session.username)
     .single();
   if (!user) return { error: "사용자를 찾을 수 없습니다." };
@@ -386,10 +386,21 @@ export async function uploadAvatar(formData: FormData) {
   const { data: pub } = db.storage.from("avatars").getPublicUrl(key);
   if (!pub?.publicUrl) return { error: "업로드 URL을 가져오지 못했습니다." };
 
-  await db
+  const { error: saveErr } = await db
     .from("users")
     .update({ avatar_url: pub.publicUrl, updated_at: new Date().toISOString() })
     .eq("id", user.id);
+  if (saveErr) {
+    // 주소를 못 바꿨으면 새로 올린 파일을 치우고 옛 사진은 그대로 둔다
+    await db.storage.from("avatars").remove([key]);
+    return { error: "저장에 실패했습니다." };
+  }
+  // 옛 사진 파일 정리(⑨) — 주소를 바꾼 뒤, 내 폴더 안 것만
+  const old = (user.avatar_url as string | null) ?? null;
+  if (old && old !== pub.publicUrl) {
+    const { removeOwnFile } = await import("@/lib/storage-cleanup");
+    await removeOwnFile("avatars", old, `${user.id}/`);
+  }
   return { success: true, url: pub.publicUrl };
 }
 
@@ -397,10 +408,17 @@ export async function clearAvatar() {
   const session = await getSession();
   if (!session) return { error: "로그인이 필요합니다." };
   const db = getAdminClient();
-  await db
+  const { data: user } = await db.from("users").select("id, avatar_url").eq("username", session.username).maybeSingle();
+  const { error } = await db
     .from("users")
     .update({ avatar_url: null, updated_at: new Date().toISOString() })
     .eq("username", session.username);
+  if (error) return { error: "저장에 실패했습니다." };
+  // 지운 사진 파일도 저장소에서(⑨) — 주소를 비운 뒤, 내 폴더 안 것만
+  if (user?.avatar_url) {
+    const { removeOwnFile } = await import("@/lib/storage-cleanup");
+    await removeOwnFile("avatars", user.avatar_url as string, `${user.id}/`);
+  }
   return { success: true };
 }
 
