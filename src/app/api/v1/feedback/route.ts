@@ -1,3 +1,4 @@
+import { feedbackSource } from "@/lib/feedback-source";
 import { apiSession } from "@/lib/api-auth";
 import { submitFeedback } from "@/lib/feedback";
 
@@ -29,11 +30,13 @@ export async function POST(request: Request) {
     return Response.json({ error: "내용을 입력해 주세요." }, { status: 400 });
   }
   const label = CATEGORY_LABEL[body.category ?? ""] ?? "기타";
-  const version = body.appVersion ? ` v${String(body.appVersion).slice(0, 30)}` : "";
+  // 어느 앱인지(⑩) — 안드로이드 앱은 appVersion 을 "android 2.2.0" 처럼 보낸다. 그 밖(iOS 1.10.0 은 "1.10.0 (52)")은 지금처럼 iOS
+  const { platform, version: ver } = feedbackSource(body.appVersion);
+  const version = ver ? ` v${ver}` : "";
 
   const result = await submitFeedback({
     body: message,
-    path: `iOS 앱 · ${label}${version}`,
+    path: `${platform} 앱 · ${label}${version}`,
   });
   if ("error" in result && result.error) {
     return Response.json({ error: result.error }, { status: 400 });
