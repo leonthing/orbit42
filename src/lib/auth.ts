@@ -9,6 +9,7 @@ import { getAdminClient } from "@/lib/supabase";
 import { clientKey, rateLimitDb } from "@/lib/rate-limit";
 import { signSession, verifySession } from "@/lib/session";
 import { isReservedUsername } from "@/lib/reserved-usernames";
+import { sanitizeImage, SANITIZE_ERROR } from "@/lib/image-sanitize";
 
 const COOKIE_NAME = "orbit42_session";
 
@@ -376,7 +377,9 @@ export async function uploadAvatar(formData: FormData) {
 
   const ext = (file.name.split(".").pop() || "jpg").toLowerCase().slice(0, 5);
   const key = `${user.id}/${Date.now()}.${ext}`;
-  const buf = Buffer.from(await file.arrayBuffer());
+  // ⑪ 저장 전 다시 인코딩 — 위치(GPS) 등 메타데이터를 지우고 방향은 픽셀에 반영
+  const buf = await sanitizeImage(Buffer.from(await file.arrayBuffer()), file.type);
+  if (!buf) return { error: SANITIZE_ERROR };
 
   const { error: upErr } = await db.storage
     .from("avatars")

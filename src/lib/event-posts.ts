@@ -9,6 +9,7 @@
 import { errorSummary } from "@/lib/log-safe";
 import { randomUUID } from "node:crypto";
 import { getAdminClient } from "@/lib/supabase";
+import { sanitizeImage, SANITIZE_ERROR } from "@/lib/image-sanitize";
 
 const BUCKET = "slot-media"; // 기존 공개 버킷 재사용 (timelog/ 프리픽스)
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -155,7 +156,9 @@ export async function addEventPostImages(
     const ext = ALLOWED[f.type];
     if (!ext) return { error: "JPG, PNG, WEBP, GIF 사진만 올릴 수 있어요." };
     const key = `timelog/${userId}/${Date.now()}-${randomUUID().slice(0, 8)}.${ext}`;
-    const buf = Buffer.from(await f.arrayBuffer());
+    // ⑪ 저장 전 다시 인코딩 — 위치(GPS) 등 메타데이터를 지우고 방향은 픽셀에 반영
+    const buf = await sanitizeImage(Buffer.from(await f.arrayBuffer()), f.type);
+    if (!buf) return { error: SANITIZE_ERROR };
     const { error: upErr } = await db.storage
       .from(BUCKET)
       .upload(key, buf, { contentType: f.type, upsert: false });

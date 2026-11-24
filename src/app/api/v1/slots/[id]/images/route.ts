@@ -2,6 +2,7 @@ import { errorSummary } from "@/lib/log-safe";
 import { randomUUID } from "node:crypto";
 import { apiSession, apiUserId } from "@/lib/api-auth";
 import { getAdminClient } from "@/lib/supabase";
+import { sanitizeImage, SANITIZE_ERROR } from "@/lib/image-sanitize";
 
 export const dynamic = "force-dynamic";
 
@@ -78,7 +79,9 @@ export async function POST(
       );
     }
     const key = `${userId}/${Date.now()}-${randomUUID().slice(0, 8)}.${ext}`;
-    const buf = Buffer.from(await f.arrayBuffer());
+    // ⑪ 저장 전 다시 인코딩 — 위치(GPS) 등 메타데이터를 지우고 방향은 픽셀에 반영
+    const buf = await sanitizeImage(Buffer.from(await f.arrayBuffer()), f.type);
+    if (!buf) return Response.json({ error: SANITIZE_ERROR }, { status: 400 });
     const { error: upErr } = await db.storage
       .from(BUCKET)
       .upload(key, buf, { contentType: f.type, upsert: false });
