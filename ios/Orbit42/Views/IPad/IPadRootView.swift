@@ -54,12 +54,17 @@ struct IPadRootView: View {
         case .bookings:
             BookingsTabView()
         case .orbit:
-            NavigationStack { SearchView() }
+            readable(NavigationStack { SearchView() })
         case .asset:
-            AssetView()
+            readable(AssetView())
         case .profile:
-            ProfileView()
+            readable(ProfileView())
         }
+    }
+
+    /// 오르빗·리포트·프로필 — 새 배치는 2차, 지금은 가운데 최대 폭만(탭마다 폭이 튀지 않게)
+    private func readable(_ v: some View) -> some View {
+        v.frame(maxWidth: 820).frame(maxWidth: .infinity).background(Theme.background)
     }
 
     // MARK: 펼친 사이드바

@@ -7,6 +7,22 @@ struct IPadCalendarView: View {
     @Environment(TabRouter.self) private var router
     @AppStorage("ipadCalendarMode") private var mode = "week"
     @State private var panel: PanelContent = .home
+    /// 끌어 옮기기(2단계): 참석자 있는 구글 일정은 확인 뒤, 옮긴 뒤엔 되돌리기
+    @State private var pendingMove: Move?
+    @State private var undoStack: [Move] = []
+    @State private var toast: String?
+    @State private var toastTask: Task<Void, Never>?
+    @State private var moveError: String?
+
+    struct Move: Identifiable {
+        let event: CalendarEvent
+        let fromStart: Date
+        let fromEnd: Date
+        let toStart: Date
+        let toEnd: Date
+        var notify = false
+        let id = UUID()
+    }
 
     enum PanelContent: Equatable {
         case home
@@ -40,7 +56,11 @@ struct IPadCalendarView: View {
                                 selectedEventId: selectedEventId,
                                 onOpen: { panel = .event($0) },
                                 onAdd: { panel = .add($0) },
-                                onMonthMode: { mode = "calendar" }
+                                onMonthMode: { mode = "calendar" },
+                                canMove: Self.canMove(_:in:),
+                                onMove: { e, s, en in request(Move(event: e, fromStart: e.startAt, fromEnd: e.endAt, toStart: s, toEnd: en)) },
+                                canUndo: !undoStack.isEmpty,
+                                onUndo: undo
                             )
                         }
                     } else {
@@ -58,6 +78,34 @@ struct IPadCalendarView: View {
                     .frame(width: panelWidth)
             }
         }
+        .overlay(alignment: .bottom) {
+            if let toast {
+                HStack(spacing: 14) {
+                    Text(toast).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                    if !undoStack.isEmpty {
+                        Button("되돌리기", action: undo).font(.subheadline.weight(.bold)).foregroundStyle(Color(hexString: "#a5b4fc") ?? .white)
+                            .accessibilityIdentifier("ipad.undoToast")
+                    }
+                }
+                .padding(.horizontal, 18).padding(.vertical, 12)
+                .background(Color.black.opacity(0.85), in: Capsule())
+                .padding(.bottom, 24)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .alert(
+            "일정을 옮길까요?",
+            isPresented: Binding(get: { pendingMove != nil }, set: { if !$0 { pendingMove = nil } }),
+            presenting: pendingMove
+        ) { move in
+            Button("취소", role: .cancel) {}
+            Button("바꾸기") { var m = move; m.notify = true; perform(m) }
+        } message: { move in
+            Text("\(DayTimelineView.dateTimeLabel(move.toStart, move.toEnd))로 바꿔요. 참석자분들께 구글 캘린더 변경 알림을 보내 드려요.")
+        }
+        .alert("시간을 바꾸지 못했어요", isPresented: Binding(get: { moveError != nil }, set: { if !$0 { moveError = nil } })) {
+            Button("확인", role: .cancel) { moveError = nil }
+        } message: { Text(moveError ?? "") }
         .onChange(of: router.calendarEventRequest) { _, request in
             guard let request else { return }
             viewModel.select(date: request.date)
@@ -75,6 +123,62 @@ struct IPadCalendarView: View {
     }
 }
 
+extension IPadCalendarView {
+    /// 하루 보기와 같은 규칙 — 초대·예약 일정, 남이 주최한 구글 일정, 보기 전용 캘린더는 끌 수 없다
+    static func canMove(_ event: CalendarEvent, in calendars: [CalendarInfo]) -> Bool {
+        if event.isInvite || event.isBooking || event.allDay { return false }
+        if !event.canModifyGoogle { return false }
+        if let id = event.calendarId, let info = calendars.first(where: { $0.id == id }), !info.canEdit { return false }
+        return true
+    }
+
+    private func request(_ move: Move) {
+        guard move.toStart != move.fromStart || move.toEnd != move.fromEnd, move.toEnd > move.toStart else { return }
+        if move.event.isGoogle && move.event.attendees.contains(where: { !$0.isSelf }) { pendingMove = move } else { perform(move) }
+    }
+
+    private func perform(_ move: Move) {
+        Task {
+            do {
+                try await viewModel.retimeEvent(move.event, start: move.toStart, end: move.toEnd, notifyAttendees: move.notify)
+                undoStack.append(move)
+                if undoStack.count > 10 { undoStack.removeFirst() }
+                let sameLength = move.toEnd.timeIntervalSince(move.toStart) == move.fromEnd.timeIntervalSince(move.fromStart)
+                show(sameLength ? "\(DayTimelineView.dateTimeLabel(move.toStart, move.toEnd))로 옮겼어요" : "\(WeekGridView.shortTime(move.toEnd, calendar: CalendarViewModel.calendar))까지로 바꿨어요")
+            } catch let e as APIError {
+                moveError = e.errorDescription
+            } catch {
+                moveError = "잠시 후 다시 시도해 주세요."
+            }
+        }
+    }
+
+    /// 마지막 변경부터 하나씩 되돌린다(⌘Z·안내 띠). 참석자 알림은 옮길 때와 같게.
+    private func undo() {
+        guard let last = undoStack.popLast() else { return }
+        let current = viewModel.current(last.event)
+        Task {
+            do {
+                try await viewModel.retimeEvent(current, start: last.fromStart, end: last.fromEnd, notifyAttendees: last.notify)
+                show("되돌렸어요")
+            } catch let e as APIError {
+                moveError = e.errorDescription
+            } catch {
+                moveError = "잠시 후 다시 시도해 주세요."
+            }
+        }
+    }
+
+    private func show(_ text: String) {
+        toastTask?.cancel()
+        withAnimation(.snappy) { toast = text }
+        toastTask = Task {
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+            if !Task.isCancelled { withAnimation(.snappy) { toast = nil } }
+        }
+    }
+}
+
 // MARK: - 주간 7일 시간표
 
 struct WeekGridView: View {
@@ -83,6 +187,14 @@ struct WeekGridView: View {
     let onOpen: (CalendarEvent) -> Void
     let onAdd: (Date?) -> Void
     let onMonthMode: () -> Void
+    var canMove: (CalendarEvent, [CalendarInfo]) -> Bool = { _, _ in false }
+    var onMove: (CalendarEvent, Date, Date) -> Void = { _, _, _ in }
+    var canUndo = false
+    var onUndo: () -> Void = {}
+
+    /// 끄는 중인 일정 — 옮기기(꾹 눌러 끌기) 또는 길이(아래 끝 끌기)
+    private struct DragInfo { let id: String; var dx: CGFloat; var dy: CGFloat; let resize: Bool }
+    @State private var drag: DragInfo?
 
     /// 한 화면에 약 12시간(오전 8시~오후 8시)이 보이게 — 시간표 칸 높이에서 정한다
     @State private var hourHeight: CGFloat = 52
@@ -123,6 +235,13 @@ struct WeekGridView: View {
                 Button { shift(7) } label: { Image(systemName: "chevron.right") }
                     .keyboardShortcut(.rightArrow, modifiers: .command)
                     .accessibilityLabel("다음 주")
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(action: onUndo) { Image(systemName: "arrow.uturn.backward") }
+                    .keyboardShortcut("z", modifiers: .command)
+                    .disabled(!canUndo)
+                    .accessibilityLabel("되돌리기")
+                    .accessibilityIdentifier("ipad.undo")
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button(action: onMonthMode) { Image(systemName: "calendar") }
@@ -352,9 +471,15 @@ struct WeekGridView: View {
                 Rectangle().fill(Theme.fill(0.08)).frame(width: 0.5).frame(maxHeight: .infinity)
                 ForEach(placed, id: \.event.id) { item in
                     let w = (geo.size.width - 4) / CGFloat(item.columns)
-                    eventBlock(item.event, selected: item.event.id == selectedEventId)
-                        .frame(width: max(w - 2, 10), height: max(item.height(hourHeight), 18))
-                        .offset(x: 2 + w * CGFloat(item.column), y: item.top(hourHeight))
+                    let d = drag?.id == item.event.id ? drag : nil
+                    let snapY = d.map { Self.snap($0.dy, hourHeight) } ?? 0
+                    let snapX = d.map { $0.resize ? 0 : (($0.dx / geo.size.width).rounded() * geo.size.width) } ?? 0
+                    let baseH = max(item.height(hourHeight), 18)
+                    eventBlock(item.event, selected: item.event.id == selectedEventId, columnWidth: geo.size.width)
+                        .frame(width: max(w - 2, 10), height: d?.resize == true ? max(baseH + snapY, hourHeight / 4) : baseH)
+                        .offset(x: 2 + w * CGFloat(item.column) + snapX, y: item.top(hourHeight) + (d?.resize == true ? 0 : snapY))
+                        .zIndex(d == nil ? 0 : 2)
+                        .shadow(color: .black.opacity(d == nil ? 0 : 0.25), radius: 8, y: 4)
                 }
                 if isToday {
                     let y = CGFloat(calendar.dateComponents([.minute], from: calendar.startOfDay(for: now), to: now).minute ?? 0) / 60 * hourHeight
@@ -369,12 +494,69 @@ struct WeekGridView: View {
             }
         }
         .frame(maxWidth: .infinity)
+        .zIndex(viewModel.events(on: day).contains { $0.id == drag?.id } ? 1 : 0)
     }
 
-    private func eventBlock(_ e: CalendarEvent, selected: Bool) -> some View {
+    /// 15분 단위로 맞춘 세로 이동량
+    static func snap(_ dy: CGFloat, _ hh: CGFloat) -> CGFloat { (dy / hh * 4).rounded() * hh / 4 }
+
+    private func commitDrag(_ e: CalendarEvent, _ d: DragInfo, columnWidth: CGFloat) {
+        let cal = calendar
+        let minutes = Int((d.dy / hourHeight * 4).rounded()) * 15
+        if d.resize {
+            guard let end = cal.date(byAdding: .minute, value: minutes, to: e.endAt), end.timeIntervalSince(e.startAt) >= 15 * 60 else { return }
+            onMove(e, e.startAt, end)
+        } else {
+            let days = Int((d.dx / columnWidth).rounded())
+            guard let s0 = cal.date(byAdding: .day, value: days, to: e.startAt),
+                  let s = cal.date(byAdding: .minute, value: minutes, to: s0) else { return }
+            onMove(e, s, s.addingTimeInterval(e.endAt.timeIntervalSince(e.startAt)))
+        }
+    }
+
+    private func eventBlock(_ e: CalendarEvent, selected: Bool, columnWidth: CGFloat) -> some View {
         let color = e.displayColor(in: viewModel.calendars)
-        return Button { onOpen(e) } label: {
-            VStack(alignment: .leading, spacing: 1) {
+        let movable = canMove(e, viewModel.calendars)
+        return eventLabel(e, color: color, selected: selected)
+            .contentShape(Rectangle())
+            .onTapGesture { onOpen(e) }
+            .gesture(
+                LongPressGesture(minimumDuration: 0.3)
+                    .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .global))   // 움직이는 칸 기준이면 이동량이 절반만 잡힌다
+                    .onChanged { v in
+                        guard movable, case let .second(true, dragValue) = v, let g = dragValue else { return }
+                        drag = DragInfo(id: e.id, dx: g.translation.width, dy: g.translation.height, resize: false)
+                    }
+                    .onEnded { v in
+                        defer { drag = nil }
+                        guard movable, case let .second(true, dragValue) = v, let g = dragValue else { return }
+                        commitDrag(e, DragInfo(id: e.id, dx: g.translation.width, dy: g.translation.height, resize: false), columnWidth: columnWidth)
+                    },
+                including: movable ? .all : .subviews
+            )
+            .overlay(alignment: .bottom) {
+                if movable {
+                    // 아래 끝을 끌면 길이만
+                    Capsule().fill(Color.white.opacity(0.7)).frame(width: 18, height: 4).padding(.bottom, 3)
+                        .frame(maxWidth: .infinity, minHeight: 14, alignment: .bottom)
+                        .contentShape(Rectangle())
+                        .highPriorityGesture(
+                            DragGesture(minimumDistance: 2, coordinateSpace: .global)
+                                .onChanged { g in drag = DragInfo(id: e.id, dx: 0, dy: g.translation.height, resize: true) }
+                                .onEnded { g in
+                                    defer { drag = nil }
+                                    commitDrag(e, DragInfo(id: e.id, dx: 0, dy: g.translation.height, resize: true), columnWidth: columnWidth)
+                                }
+                        )
+                        .accessibilityLabel("길이 조절")
+                        .accessibilityIdentifier("ipad.event.resize")
+                }
+            }
+    }
+
+    private func eventLabel(_ e: CalendarEvent, color: Color, selected: Bool) -> some View {
+        // 단추가 아니라 보기 — 누르기(열기)·꾹 눌러 끌기(옮기기)는 eventBlock 의 제스처가 맡는다
+        VStack(alignment: .leading, spacing: 1) {
                 Text(e.title)
                     .font(.caption.weight(.semibold))
                     .strikethrough(e.completed)
@@ -390,8 +572,8 @@ struct WeekGridView: View {
             .background(e.completed ? color.opacity(0.18) : color, in: RoundedRectangle(cornerRadius: 6))
             .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(selected ? Theme.primaryText : Color.clear, lineWidth: 2))
             .clipShape(RoundedRectangle(cornerRadius: 6))
-        }
-        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
         .accessibilityLabel("\(e.title), \(Self.timeRange(e, calendar: calendar))")
         .accessibilityIdentifier("ipad.event")
     }
