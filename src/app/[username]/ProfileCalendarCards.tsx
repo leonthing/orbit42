@@ -77,7 +77,7 @@ export async function ProfileCalendarCards({
         </h2>
         {isOwner && (
           <Link
-            href={`/${username}/settings`}
+            href={`/${username}/settings?tab=calendars#calendars`}
             className="text-xs font-semibold text-navy-400 hover:text-navy-300"
           >
             관리

@@ -70,7 +70,7 @@ const loadSteps = cache(async () => {
     {
       key: "profile",
       label: profileStep.label,
-      href: `/${session.username}/settings${profileStep.hash}`,
+      href: `/${session.username}/edit${profileStep.hash === "#bio" ? "#bio" : "#profile"}`,
       done: hasAvatar && hasBio,
     },
     {

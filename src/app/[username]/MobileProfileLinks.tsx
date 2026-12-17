@@ -32,7 +32,7 @@ export function MobileProfileLinks({
     postsOpen
       ? { href: `/${username}/blog`, label: "글·사진", sub: "사진과 소식 올리기" }
       : { href: `/${username}/blog`, label: "블로그", sub: "내 글" },
-    { href: `/${username}/settings`, label: "설정", sub: "프로필·캘린더·결제 안내·알림" },
+    { href: `/${username}/settings`, label: "설정", sub: "계정·캘린더·결제 안내·알림" },
   ];
   return (
     <div className="space-y-3 md:hidden">

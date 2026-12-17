@@ -13,9 +13,15 @@ export function HashToTab() {
   const params = useSearchParams();
   useEffect(() => {
     const go = () => {
-      if (!window.matchMedia("(max-width: 767px)").matches) return;
       const hash = window.location.hash.slice(1);
       if (!hash) return;
+      // 12/17: 프로필 편집으로 옮긴 옛 구역(설정#profile·#bio·#contact·#link-theme) → 새 화면(PC·휴대폰 모두)
+      const moved: Record<string, string> = { profile: "profile", bio: "profile", contact: "contact", "link-theme": "page-style" };
+      if (moved[hash]) {
+        router.replace(`${pathname.replace(/\/settings$/, "/edit")}#${moved[hash]}`);
+        return;
+      }
+      if (!window.matchMedia("(max-width: 767px)").matches) return;
       const el = document.getElementById(hash);
       const section = el?.closest("section[id]") as HTMLElement | null;
       const tab = section?.id ?? hash;

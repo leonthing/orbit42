@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { updateProfile } from "@/lib/auth-actions";
+import { saveProfileEdit } from "./edit-actions";
+import { useToast } from "@/components/Toast";
+import { CONTACT_KEYS, CONTACT_LABEL, type ContactForm, type ContactKey } from "@/lib/contact-info";
+import { CUSTOM_LINKS_MAX, CUSTOM_LINK_TITLE_MAX, type CustomLink } from "@/lib/custom-links";
 import type { SocialLinks, Education, Experience } from "@/lib/auth";
 import { buttonClasses } from "@/components/PendingButton";
 
@@ -68,33 +71,45 @@ const EMPTY_EXP: Experience = {
   current: false,
 };
 
-export function SettingsForm({
-  username,
+const CONTACT_INPUT: Record<ContactKey, { type: string; placeholder: string; max: number }> = {
+  website: { type: "text", placeholder: "https://example.com", max: 300 },
+  phone: { type: "tel", placeholder: "010-0000-0000", max: 40 },
+  email: { type: "email", placeholder: "hello@example.com", max: 254 },
+  address: { type: "text", placeholder: "서울시 …", max: 300 },
+};
+const NOTICE = "로그아웃한 사람 누구나 볼 수 있어요(차단한 사람 포함)";
+
+/**
+ * 프로필 편집(12/17 정리) — 남에게 보이는 내 것을 한 화면에, 저장 버튼 하나로.
+ * 사진·테마는 고르는 즉시 저장(children 으로 받는 칸). 생년월일·아이디·이메일·가입일은 설정 › 계정으로 옮겼다.
+ */
+export function ProfileEditForm({
   displayName: initialDisplayName,
-  birthDate: initialBirthDate,
   bio: initialBio,
   socialLinks: initialSocialLinks,
   education: initialEducation,
   experience: initialExperience,
   interests: initialInterests,
-  email,
-  emailVerified,
-  createdAt,
+  contact: initialContact,
+  customLinks: initialLinks,
+  themeSlot,
 }: {
-  username: string;
   displayName: string;
-  birthDate: string;
   bio: string;
   socialLinks: SocialLinks;
   education: Education[];
   experience: Experience[];
   interests: string[];
-  email: string | null;
-  emailVerified: boolean;
-  createdAt: string;
+  /** 연락 정보 — 허용 목록 밖이면 null(칸 없음) */
+  contact: ContactForm | null;
+  customLinks: CustomLink[];
+  themeSlot: React.ReactNode;
 }) {
+  const toast = useToast();
   const [displayName, setDisplayName] = useState(initialDisplayName);
-  const [birthDate, setBirthDate] = useState(initialBirthDate);
+  const [contact, setContact] = useState<ContactForm | null>(initialContact);
+  const [links, setLinks] = useState<CustomLink[]>(initialLinks);
+  const [bad, setBad] = useState<{ field: string; msg: string } | null>(null);
   const [bio, setBio] = useState(initialBio);
   const [socialLinks, setSocialLinks] = useState<SocialLinks>(initialSocialLinks);
   const [education, setEducation] = useState<Education[]>(initialEducation);
@@ -107,7 +122,8 @@ export function SettingsForm({
 
   const hasChanges =
     displayName !== initialDisplayName ||
-    birthDate !== initialBirthDate ||
+    JSON.stringify(contact) !== JSON.stringify(initialContact) ||
+    JSON.stringify(links) !== JSON.stringify(initialLinks) ||
     bio !== initialBio ||
     JSON.stringify(socialLinks) !== JSON.stringify(initialSocialLinks) ||
     JSON.stringify(education) !== JSON.stringify(initialEducation) ||
@@ -120,18 +136,28 @@ export function SettingsForm({
     setProfileMsg(null);
     const cleanedEdu = education.filter((e) => e.school.trim());
     const cleanedExp = experience.filter((e) => e.company.trim());
-    const result = await updateProfile(username, displayName, birthDate || null, socialLinks, {
-      bio: bio || null,
+    const result = await saveProfileEdit({
+      displayName,
+      bio,
+      socialLinks,
       education: cleanedEdu,
       experience: cleanedExp,
       interests,
+      contact,
+      links: links.filter((l) => l.title.trim() || l.url.trim()),
     });
-    if (result.error) {
-      setProfileMsg({ type: "error", text: result.error });
-    } else {
-      setProfileMsg({ type: "success", text: "프로필이 업데이트되었습니다." });
-    }
     setProfileLoading(false);
+    if ("error" in result) {
+      setBad(result.field ? { field: result.field, msg: result.error } : null);
+      if (result.field) document.getElementById(`edit-${result.field}`)?.focus();
+      setProfileMsg({ type: "error", text: result.error });
+      toast.error(result.error);
+      return;
+    }
+    setBad(null);
+    setProfileMsg(null);
+    toast.success("프로필을 저장했어요");
+    window.location.reload();
   };
 
   function addEducation() {
@@ -179,90 +205,167 @@ export function SettingsForm({
   const inputClass = "w-full rounded-lg border border-charcoal-700 bg-charcoal-800/50 px-4 py-2.5 text-sm text-charcoal-100 focus:border-navy-400 focus:outline-none focus:ring-1 focus:ring-navy-400/50";
 
   return (
-    <div className="w-full min-w-0 space-y-8">
+    <form onSubmit={handleProfileSave} className="w-full min-w-0 space-y-8" noValidate>
       {/* Profile Section */}
       <section className="rounded-xl border border-charcoal-800/60 bg-charcoal-900/40">
         <div className="border-b border-charcoal-800/40 px-5 py-3">
-          <h2 className="text-sm font-semibold text-charcoal-200">프로필</h2>
+          <h2 className="text-sm font-semibold text-charcoal-200">기본</h2>
         </div>
-        <form onSubmit={handleProfileSave} className="space-y-4 p-5">
+        <div className="space-y-4 p-5">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-charcoal-400">아이디</label>
-            <div className="flex items-center rounded-lg border border-charcoal-800 bg-charcoal-800/30 px-4 py-2.5 text-sm text-charcoal-400 max-md:min-h-11">
-              {username}
-            </div>
-            <p className="mt-1 text-xs text-charcoal-500">orbit42.org/{username}</p>
-          </div>
-
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-charcoal-400">표시 이름</label>
-            <input type="text" value={displayName} onChange={(e) => setDisplayName(e.target.value)} className={inputClass} />
-          </div>
-
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-charcoal-400">
-              이메일
-            </label>
-            <div className="flex items-center gap-2 rounded-lg border border-charcoal-800 bg-charcoal-800/30 px-4 py-2.5 max-md:min-h-11">
-              <span className="min-w-0 flex-1 truncate text-sm text-charcoal-200">
-                {email || "등록된 이메일이 없어요"}
-              </span>
-              <span
-                className={`shrink-0 rounded-full px-2 py-0.5 text-2xs font-semibold ${
-                  emailVerified
-                    ? "bg-emerald-500/15 text-emerald-800 ring-1 ring-emerald-500/40 dark:text-emerald-200 dark:ring-0"
-                    : "bg-amber-500/15 text-amber-800 ring-1 ring-amber-500/40 dark:text-amber-200 dark:ring-0"
-                }`}
-              >
-                {emailVerified ? "확인됨" : "확인 필요"}
-              </span>
-            </div>
-            <p className="mt-1 text-xs text-charcoal-500">
-              이메일 변경 기능은 곧 지원될 예정이에요.
-            </p>
+            <label className="mb-1.5 block text-xs font-medium text-charcoal-400">이름</label>
+            <input id="edit-displayName" type="text" value={displayName} onChange={(e) => setDisplayName(e.target.value)} className={inputClass} />
           </div>
 
           {/* 시작하기 체크리스트가 이 입력으로 바로 보내기 위한 앵커.
               소개는 "프로필" 이 아니라 이 폼(계정 섹션) 안에 있어서, 앵커가
               없으면 사용자가 어디를 채워야 하는지 알 수 없다. */}
           <div id="bio" className="scroll-mt-16">
-            <label className="mb-1.5 block text-xs font-medium text-charcoal-400">한 줄 소개</label>
+            <label className="mb-1.5 block text-xs font-medium text-charcoal-400">소개</label>
             <input type="text" value={bio} onChange={(e) => setBio(e.target.value)} placeholder="나를 소개하는 한 마디" className={inputClass} />
           </div>
 
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-charcoal-400">생년월일</label>
-            <input
-              type="date"
-              value={birthDate}
-              onChange={(e) => setBirthDate(e.target.value)}
-              className={`${inputClass} max-w-[10rem] sm:max-w-xs`}
-            />
-          </div>
-
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-charcoal-400">가입일</label>
-            <div className="text-sm text-charcoal-400">
-              {new Date(createdAt).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric" })}
-            </div>
-          </div>
-
-          {profileMsg && (
-            <p className={`text-sm ${profileMsg.type === "success" ? "text-emerald-400" : "text-navy-400"}`}>
-              {profileMsg.text}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={profileLoading || !hasChanges}
-            className={buttonClasses({ variant: "primary", size: "md" })}
-          >
-            {profileLoading ? "저장 중..." : "저장"}
-          </button>
-        </form>
+        </div>
       </section>
 
+      {/* Interests Section */}
+      <section className="rounded-xl border border-charcoal-800/60 bg-charcoal-900/40">
+        <div className="border-b border-charcoal-800/40 px-5 py-3">
+          <h2 className="text-sm font-semibold text-charcoal-200">관심사</h2>
+        </div>
+        <div className="space-y-3 p-5">
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={interestInput}
+              onChange={(e) => setInterestInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  addInterest();
+                }
+              }}
+              placeholder="관심사를 입력하고 Enter"
+              className={`${inputClass} flex-1`}
+            />
+            <button
+              type="button"
+              onClick={addInterest}
+              className={buttonClasses({ variant: "secondary", size: "md" })}
+            >
+              추가
+            </button>
+          </div>
+          {interests.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {interests.map((tag) => (
+                <span
+                  key={tag}
+                  className="flex items-center gap-1 rounded-full bg-navy-500/15 px-3 py-1 text-xs font-medium text-navy-400 max-md:py-2.5"
+                >
+                  {tag}
+                  <button
+                    type="button"
+                    onClick={() => removeInterest(tag)}
+                    aria-label={`${tag} 빼기`}
+                    // 칩 크기는 그대로, 누르는 영역만 44px 가까이(보이지 않는 가장자리)
+                    className="relative z-10 ml-0.5 text-navy-400/60 before:absolute before:-inset-x-[18px] before:-inset-y-[13px] before:content-[''] hover:text-navy-400"
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+          
+        </div>
+      </section>
+
+
+      <h2 className="-mb-4 px-1 text-sm font-semibold text-charcoal-200">링크와 연락처</h2>
+      {/* SNS Section */}
+      <section className="rounded-xl border border-charcoal-800/60 bg-charcoal-900/40">
+        <div className="border-b border-charcoal-800/40 px-5 py-3">
+          <h2 className="text-sm font-semibold text-charcoal-200">소셜 링크</h2>
+        </div>
+        <div className="space-y-3 p-5">
+          {SOCIAL_FIELDS.map((field) => (
+            <div key={field.key} className="flex items-center gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-charcoal-800/50 text-charcoal-400">
+                {field.icon}
+              </div>
+              <div className="flex-1">
+                <input
+                  type="text"
+                  value={socialLinks[field.key] || ""}
+                  onChange={(e) =>
+                    setSocialLinks((prev) => ({ ...prev, [field.key]: e.target.value }))
+                  }
+                  placeholder={field.placeholder}
+                  className="w-full rounded-lg border border-charcoal-700 bg-charcoal-800/50 px-3 py-2 text-sm text-charcoal-100 placeholder:text-charcoal-600 focus:border-navy-400 focus:outline-none focus:ring-1 focus:ring-navy-400/50 max-md:min-h-11"
+                />
+              </div>
+            </div>
+          ))}
+          
+        </div>
+      </section>
+
+      {/* 연락 정보 — 허용 목록 계정만 */}
+      {contact && (
+        <section id="contact" className="scroll-mt-16 rounded-xl border border-charcoal-800/60 bg-charcoal-900/40" data-testid="contactInfoForm">
+          <div className="border-b border-charcoal-800/40 px-5 py-3">
+            <h2 className="text-sm font-semibold text-charcoal-200">연락 정보</h2>
+            <p className="mt-1 text-xs leading-relaxed text-charcoal-500">
+              &lsquo;프로필에 공개&rsquo;를 켠 칸만 내 공개 프로필에 보이고, {NOTICE}. 웹사이트·전화·이메일은 프로필에 아이콘으로 나와요. 로그인 이메일과는 별개예요.
+            </p>
+          </div>
+          <div className="space-y-2 p-5 pt-3">
+            {CONTACT_KEYS.map((k) => {
+              const f = contact[k];
+              const set = (patch: Partial<typeof f>) => setContact((c) => (c ? { ...c, [k]: { ...c[k], ...patch } } : c));
+              const fid = `contact.${k}`;
+              return (
+                <div key={k}>
+                  <div className="flex min-h-11 items-center justify-between">
+                    <label htmlFor={`edit-${fid}`} className="text-xs font-medium text-charcoal-400">{CONTACT_LABEL[k]}</label>
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-xs text-charcoal-400">
+                      프로필에 공개
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        aria-label={`${CONTACT_LABEL[k]} 프로필에 공개`}
+                        checked={f.show}
+                        disabled={!f.value.trim()}
+                        onChange={(e) => set({ show: e.target.checked })}
+                        className="relative h-6 w-10 cursor-pointer appearance-none rounded-full bg-charcoal-700/60 transition-colors before:absolute before:left-0.5 before:top-0.5 before:h-5 before:w-5 before:rounded-full before:bg-white before:shadow before:transition-transform checked:bg-navy-500 checked:before:translate-x-4 disabled:cursor-default disabled:opacity-40"
+                      />
+                    </label>
+                  </div>
+                  <input
+                    id={`edit-${fid}`}
+                    type={CONTACT_INPUT[k].type}
+                    value={f.value}
+                    maxLength={CONTACT_INPUT[k].max}
+                    placeholder={CONTACT_INPUT[k].placeholder}
+                    autoComplete="off"
+                    aria-invalid={bad?.field === fid || undefined}
+                    onChange={(e) => {
+                      if (bad?.field === fid) setBad(null);
+                      set(e.target.value.trim() ? { value: e.target.value } : { value: e.target.value, show: false });
+                    }}
+                    className={inputClass}
+                  />
+                  {bad?.field === fid && (
+                    <p role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400" data-testid={`contactError-${k}`}>{bad.msg}</p>
+                  )}
+                  {f.show && <p className="mt-1 text-xs text-charcoal-500">{NOTICE}</p>}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
       {/* Education Section */}
       <section className="rounded-xl border border-charcoal-800/60 bg-charcoal-900/40">
         <div className="flex items-center justify-between border-b border-charcoal-800/40 px-5 py-3">
@@ -333,7 +436,7 @@ export function SettingsForm({
               </div>
             ))
           )}
-          <p className="text-xs text-charcoal-500">변경 후 상단의 저장 버튼을 눌러주세요</p>
+          
         </div>
       </section>
 
@@ -421,91 +524,63 @@ export function SettingsForm({
               </div>
             ))
           )}
-          <p className="text-xs text-charcoal-500">변경 후 상단의 저장 버튼을 눌러주세요</p>
+          
         </div>
       </section>
 
-      {/* Interests Section */}
-      <section className="rounded-xl border border-charcoal-800/60 bg-charcoal-900/40">
-        <div className="border-b border-charcoal-800/40 px-5 py-3">
-          <h2 className="text-sm font-semibold text-charcoal-200">관심사</h2>
-        </div>
-        <div className="space-y-3 p-5">
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={interestInput}
-              onChange={(e) => setInterestInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  addInterest();
-                }
-              }}
-              placeholder="관심사를 입력하고 Enter"
-              className={`${inputClass} flex-1`}
-            />
-            <button
-              type="button"
-              onClick={addInterest}
-              className={buttonClasses({ variant: "secondary", size: "md" })}
-            >
-              추가
-            </button>
+
+      {/* 공개 페이지 꾸미기 — 테마(고르면 바로 저장) + 링크 페이지 버튼(아래 저장) */}
+      <section id="page-style" className="scroll-mt-16 space-y-4">
+        <h2 className="px-1 text-sm font-semibold text-charcoal-200">공개 페이지 꾸미기</h2>
+        {themeSlot}
+        <div className="rounded-xl border border-charcoal-800/60 bg-charcoal-900/40" data-testid="customLinksEditor">
+          <div className="border-b border-charcoal-800/40 px-5 py-3">
+            <h3 className="text-sm font-semibold text-charcoal-200">링크 페이지 버튼</h3>
+            <p className="mt-1 text-xs text-charcoal-500">공개 링크 페이지에 버튼으로 보여요. 최대 {CUSTOM_LINKS_MAX}개, http(s) 주소만.</p>
           </div>
-          {interests.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {interests.map((tag) => (
-                <span
-                  key={tag}
-                  className="flex items-center gap-1 rounded-full bg-navy-500/15 px-3 py-1 text-xs font-medium text-navy-400 max-md:py-2.5"
-                >
-                  {tag}
-                  <button
-                    type="button"
-                    onClick={() => removeInterest(tag)}
-                    aria-label={`${tag} 빼기`}
-                    // 칩 크기는 그대로, 누르는 영역만 44px 가까이(보이지 않는 가장자리)
-                    className="relative z-10 ml-0.5 text-navy-400/60 before:absolute before:-inset-x-[18px] before:-inset-y-[13px] before:content-[''] hover:text-navy-400"
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-            </div>
-          )}
-          <p className="text-xs text-charcoal-500">변경 후 상단의 저장 버튼을 눌러주세요</p>
-        </div>
-      </section>
-
-      {/* SNS Section */}
-      <section className="rounded-xl border border-charcoal-800/60 bg-charcoal-900/40">
-        <div className="border-b border-charcoal-800/40 px-5 py-3">
-          <h2 className="text-sm font-semibold text-charcoal-200">SNS</h2>
-        </div>
-        <div className="space-y-3 p-5">
-          {SOCIAL_FIELDS.map((field) => (
-            <div key={field.key} className="flex items-center gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-charcoal-800/50 text-charcoal-400">
-                {field.icon}
-              </div>
-              <div className="flex-1">
+          <div className="space-y-3 p-5">
+            {links.map((l, i) => (
+              <div key={i} className="flex flex-wrap items-center gap-2">
                 <input
-                  type="text"
-                  value={socialLinks[field.key] || ""}
-                  onChange={(e) =>
-                    setSocialLinks((prev) => ({ ...prev, [field.key]: e.target.value }))
-                  }
-                  placeholder={field.placeholder}
-                  className="w-full rounded-lg border border-charcoal-700 bg-charcoal-800/50 px-3 py-2 text-sm text-charcoal-100 placeholder:text-charcoal-600 focus:border-navy-400 focus:outline-none focus:ring-1 focus:ring-navy-400/50 max-md:min-h-11"
+                  aria-label={`버튼 ${i + 1} 이름`}
+                  value={l.title}
+                  maxLength={CUSTOM_LINK_TITLE_MAX}
+                  placeholder="버튼 이름"
+                  onChange={(e) => setLinks((p) => p.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))}
+                  className={`${inputClass} min-w-0 flex-[1_1_8rem]`}
                 />
+                <input
+                  aria-label={`버튼 ${i + 1} 주소`}
+                  value={l.url}
+                  placeholder="https://"
+                  inputMode="url"
+                  onChange={(e) => setLinks((p) => p.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)))}
+                  className={`${inputClass} min-w-0 flex-[2_1_12rem]`}
+                />
+                <div className="flex shrink-0">
+                  <button type="button" aria-label="위로" disabled={i === 0} onClick={() => setLinks((p) => { const n = [...p]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; return n; })} className="min-h-11 min-w-11 text-charcoal-400 disabled:opacity-30">↑</button>
+                  <button type="button" aria-label="아래로" disabled={i === links.length - 1} onClick={() => setLinks((p) => { const n = [...p]; [n[i], n[i + 1]] = [n[i + 1], n[i]]; return n; })} className="min-h-11 min-w-11 text-charcoal-400 disabled:opacity-30">↓</button>
+                  <button type="button" aria-label="지우기" onClick={() => setLinks((p) => p.filter((_, j) => j !== i))} className="min-h-11 min-w-11 text-red-500">×</button>
+                </div>
               </div>
-            </div>
-          ))}
-          <p className="text-xs text-charcoal-500">변경 후 상단의 저장 버튼을 눌러주세요</p>
+            ))}
+            {bad?.field === "links" && <p id="edit-links" role="alert" tabIndex={-1} className="text-xs text-red-600 dark:text-red-400">{bad.msg}</p>}
+            {links.length < CUSTOM_LINKS_MAX && (
+              <button type="button" onClick={() => setLinks((p) => [...p, { title: "", url: "" }])} className={buttonClasses({ variant: "secondary", size: "sm" })}>
+                + 버튼 추가
+              </button>
+            )}
+          </div>
         </div>
       </section>
 
-    </div>
+      <div className="pointer-events-none sticky bottom-4 z-10 flex items-center justify-end gap-3 max-md:bottom-[calc(5.5rem+env(safe-area-inset-bottom))]">
+        {profileMsg?.type === "error" && <p className="pointer-events-auto mr-auto rounded-lg bg-[rgb(var(--bg-surface))] px-3 py-2 text-xs text-red-600 shadow dark:text-red-400">{profileMsg.text}</p>}
+        <button type="submit" disabled={profileLoading || !hasChanges} className={`${buttonClasses({ variant: "primary", size: "md" })} pointer-events-auto shadow-lg disabled:shadow-none`} data-testid="profileEditSave">
+          {profileLoading ? "저장 중..." : "저장"}
+        </button>
+      </div>
+
+    </form>
   );
 }

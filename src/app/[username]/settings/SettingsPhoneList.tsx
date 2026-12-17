@@ -9,36 +9,32 @@ import { logout } from "@/lib/auth-actions";
 
 type Row = { label: string; href: string; sub?: string; external?: boolean; danger?: boolean };
 
-export function SettingsPhoneList({ username, cardsOpen, contactOpen }: { username: string; cardsOpen: boolean; contactOpen: boolean }) {
+export function SettingsPhoneList({ username, cardsOpen }: { username: string; cardsOpen: boolean }) {
   const router = useRouter();
   const t = (tab: string) => `/${username}/settings?tab=${tab}`;
   const groups: Array<{ title: string; rows: Row[] }> = [
     {
       title: "계정",
       rows: [
-        { label: "프로필", href: t("profile"), sub: "사진·이름·소개·관심사·SNS" },
-        ...(contactOpen ? [{ label: "연락 정보", href: t("contact"), sub: "웹사이트·전화·이메일·주소" }] : []),
-        { label: "계정", href: t("account"), sub: "비밀번호" },
+        { label: "계정", href: t("account"), sub: "아이디 · 로그인 이메일 · 가입일 · 생년월일 · 비밀번호" },
         { label: "개인정보·안전", href: t("privacy"), sub: "프로필 비공개 · 차단 관리" },
       ],
     },
     {
-      title: "캘린더·연결",
+      title: "캘린더",
       rows: [
-        { label: "내 캘린더", href: t("calendars") },
+        { label: "내 캘린더", href: t("calendars"), sub: "캘린더 · 주 시작 요일" },
         { label: "Google 캘린더", href: t("google") },
         { label: "근무시간", href: t("work-hours") },
         { label: "이동시간 버퍼", href: t("locations") },
         { label: "캘린더에서 사람 찾기", href: `/${username}/people`, sub: "오르빗에서 켜고 꺼요" },
-        ...(cardsOpen ? [{ label: "명함 → 구글 연락처 (시험)", href: `/${username}/cards` }] : []),
       ],
     },
     {
-      title: "예약 링크",
+      title: "예약 받기",
       rows: [
         { label: "결제 안내 (계좌이체)", href: t("payment") },
         { label: "서비스 메뉴", href: `/${username}/services`, sub: "예약에 붙이는 추가 메뉴" },
-        { label: "공개 링크 테마", href: t("link-theme") },
       ],
     },
     {
@@ -49,11 +45,17 @@ export function SettingsPhoneList({ username, cardsOpen, contactOpen }: { userna
       ],
     },
     {
+      title: "연결",
+      rows: [
+        ...(cardsOpen ? [{ label: "명함 → 구글 연락처 (시험)", href: `/${username}/cards` }] : []),
+        { label: "연동 토큰", href: t("integrations"), sub: "CEO 세션 등 다른 도구 연결" },
+        { label: "친구 초대", href: t("referral") },
+      ],
+    },
+    {
       title: "정보·지원",
       rows: [
         { label: "탐색", href: "/explore", sub: "다른 사람들의 열린 시간" },
-        { label: "친구 초대", href: t("referral") },
-        { label: "연동 토큰", href: t("integrations"), sub: "CEO 세션 등 다른 도구 연결" },
         { label: "이용약관", href: "/terms", external: true },
         { label: "개인정보처리방침", href: "/privacy", external: true },
         { label: "계정 삭제", href: t("danger"), danger: true },
@@ -62,6 +64,13 @@ export function SettingsPhoneList({ username, cardsOpen, contactOpen }: { userna
   ];
   return (
     <div className="space-y-5 md:hidden" data-testid="settingsPhoneList">
+      <Link href={`/${username}/edit`} className="flex min-h-12 items-center gap-3 rounded-2xl bg-navy-500/10 px-4 py-2.5" data-testid="settingsProfileEditLink">
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-medium text-navy-600 dark:text-navy-300">프로필 편집</span>
+          <span className="block truncate text-xs text-charcoal-500">사진·소개·소셜 링크·연락 정보·공개 링크 테마는 여기서</span>
+        </span>
+        <span aria-hidden className="text-charcoal-500">›</span>
+      </Link>
       {groups.map((g) => (
         <section key={g.title}>
           <h2 className="mb-1.5 px-1 text-xs font-semibold text-charcoal-500">{g.title}</h2>

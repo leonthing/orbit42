@@ -80,7 +80,7 @@ export function MobileBottomNav({
       label: "프로필",
       active:
         pathname === base ||
-        under(`${base}/settings`, `${base}/timeline`, `${base}/blog`, `${base}/followers`, `${base}/following`, "/notifications"),
+        under(`${base}/settings`, `${base}/edit`, `${base}/timeline`, `${base}/blog`, `${base}/followers`, `${base}/following`, "/notifications"),
       icon: (
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
           <path fillRule="evenodd" d="M12 2.25a9.75 9.75 0 1 0 0 19.5 9.75 9.75 0 0 0 0-19.5ZM9 9.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0Zm-2.7 8.1a7.9 7.9 0 0 1 11.4 0A8.2 8.2 0 0 1 12 20.25a8.2 8.2 0 0 1-5.7-2.65Z" clipRule="evenodd" />

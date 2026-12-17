@@ -149,6 +149,7 @@ function titleFor(pathname: string, username: string, postsOpen = false): string
     [`${base}/people`, "오르빗"],
     [`${base}/insights`, "리포트"],
     [`${base}/settings`, "설정"],
+    [`${base}/edit`, "프로필 편집"],
     [`${base}/timeline`, "타임라인"],
     [`${base}/services`, "서비스 메뉴"],
     [`${base}/blog`, "블로그"],

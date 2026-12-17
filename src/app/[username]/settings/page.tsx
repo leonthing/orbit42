@@ -1,20 +1,15 @@
 import type { Metadata } from "next";
 import { getProfile } from "@/lib/auth";
-import { notFound } from "next/navigation";
-import { SettingsForm } from "./SettingsForm";
-import { ContactInfoForm } from "./ContactInfoForm";
-import { getMyContactForm } from "@/lib/contact-info-server";
-import { contactOpenFor } from "@/lib/contact-access";
+import { notFound, redirect } from "next/navigation";
 import { PasswordForm } from "./PasswordForm";
 import { ThemeSection } from "./ThemeSection";
-import { AvatarUploader } from "./AvatarUploader";
+import { AccountInfo } from "./AccountInfo";
 import { isGoogleCalendarConnected } from "../calendar/actions";
 import { listMyCalendars } from "@/lib/calendars";
 import { listExtraGoogleAccounts } from "@/lib/google";
 import { getUserId } from "@/lib/db";
 import { GoogleAccountsSection } from "./GoogleAccountsSection";
 import { MyCalendars } from "./MyCalendars";
-import { LinkThemePicker } from "./LinkThemePicker";
 import { WorkHoursForm } from "./WorkHoursForm";
 import { getWorkHours } from "@/lib/insights";
 import { LocationBuffersForm } from "./LocationBuffersForm";
@@ -44,26 +39,27 @@ export const metadata: Metadata = { title: "설정" };
 export const dynamic = "force-dynamic";
 
 // 이름은 휴대폰 설정 목록·iOS 와 같은 말(11/21 묶음 나). 순서는 아래 섹션이 놓인 순서(스크롤 위치 표시가 따라감).
+// 12/17 정리: 남에게 보이는 것(프로필·연락 정보·공개 링크 테마)은 프로필 편집(/{u}/edit)으로. 묶음은 휴대폰 목록·iOS 와 같은 순서.
 const SECTIONS = [
-  { id: "profile", label: "프로필" },
-  { id: "contact", label: "연락 정보" },
-  { id: "google", label: "Google 캘린더" },
-  { id: "link-theme", label: "공개 링크 테마" },
+  { id: "account", label: "계정" },
+  { id: "privacy", label: "개인정보·안전" },
   { id: "calendars", label: "내 캘린더" },
+  { id: "google", label: "Google 캘린더" },
   { id: "work-hours", label: "근무시간" },
-  { id: "payment", label: "결제 안내" },
-  { id: "services", label: "서비스 메뉴" },
   { id: "locations", label: "이동시간 버퍼" },
   { id: "people-import", label: "캘린더에서 사람 찾기" },
-  { id: "explore", label: "탐색" },
-  { id: "referral", label: "친구 초대" },
+  { id: "payment", label: "결제 안내" },
+  { id: "services", label: "서비스 메뉴" },
   { id: "notifications", label: "알림 설정" },
   { id: "theme", label: "화면 모드" },
   { id: "integrations", label: "연동 토큰" },
-  { id: "account", label: "계정" },
-  { id: "privacy", label: "개인정보·안전" },
+  { id: "referral", label: "친구 초대" },
+  { id: "explore", label: "탐색" },
   { id: "danger", label: "계정 삭제" },
 ];
+
+/** 프로필 편집으로 옮긴 옛 구역 → 새 자리 */
+const MOVED: Record<string, string> = { profile: "profile", bio: "profile", contact: "contact", "link-theme": "page-style" };
 
 const GOOGLE_ERRORS: Record<string, string> = {
   google_missing_scopes:
@@ -80,6 +76,7 @@ export default async function SettingsPage({
 }) {
   // 휴대폰: iOS 처럼 목록(탭 없음) → 하위 화면(?tab=구역). 구글 연결 오류로 돌아오면 Google 화면으로.
   const tab = searchParams?.tab ?? (searchParams?.error?.startsWith("google") ? "google" : undefined);
+  if (tab && MOVED[tab]) redirect(`/${encodeURIComponent(params.username)}/edit#${MOVED[tab]}`);
   const ph = (id: string) => (tab === id ? "" : "max-md:hidden");
   const googleError = GOOGLE_ERRORS[searchParams?.error ?? ""] ?? null;
   const profile = await getProfile(params.username);
@@ -103,7 +100,6 @@ export default async function SettingsPage({
   const paymentInstructions =
     (payRow as { payment_instructions: string | null } | null)?.payment_instructions ?? null;
   const isPrivate = Boolean((payRow as { is_private?: boolean } | null)?.is_private);
-  const contactForm = userId && contactOpenFor(userId) ? await getMyContactForm(userId) : null;
   const blockedUsers = userId ? await listBlockedUsers(userId).catch(() => []) : [];
   const weekStart = normalizeWeekStart((payRow as { week_start?: string } | null)?.week_start);
 
@@ -112,14 +108,14 @@ export default async function SettingsPage({
       <HashToTab />
       <div className="mb-5 max-md:hidden">
         <h1 className="max-md:hidden text-2xl font-bold text-charcoal-100">설정</h1>
-        <p className="mt-1 text-sm text-charcoal-500">계정 및 프로필 설정</p>
+        <p className="mt-1 text-sm text-charcoal-500">계정과 앱 동작 · 남에게 보이는 프로필은 <Link href={`/${params.username}/edit`} className="font-medium text-navy-500 dark:text-navy-300">프로필 편집</Link>에서</p>
       </div>
       {tab ? (
         <Link href={`/${params.username}/settings`} className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-navy-500 md:hidden">
           ‹ 설정
         </Link>
       ) : (
-        <SettingsPhoneList username={params.username} cardsOpen={cardsOpenFor(userId)} contactOpen={!!contactForm} />
+        <SettingsPhoneList username={params.username} cardsOpen={cardsOpenFor(userId)} />
       )}
 
       {!profile.email_verified && (
@@ -130,39 +126,37 @@ export default async function SettingsPage({
 
       <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
         <div className="max-md:hidden">
-          <SectionNav items={contactForm ? SECTIONS : SECTIONS.filter((s) => s.id !== "contact")} />
+          <SectionNav items={SECTIONS} />
         </div>
 
         <div className="min-w-0 flex-1 space-y-6">
-          {/* 프로필: 사진 + 소개·학력·경력·관심사·SNS 를 한자리에.
-              예전엔 사진만 여기 있고 나머지는 "계정" 섹션에 있어서, 소개를
-              고치려는 사람이 프로필을 눌러도 찾을 수 없었다. */}
-          <section id="profile" className={`scroll-mt-16 space-y-6 ${ph("profile")}`}>
-            <AvatarUploader
-              initialUrl={(profile.avatar_url as string | null) ?? null}
-              name={profile.display_name || profile.username}
-            />
-            <SettingsForm
+          {/* 12/17: 프로필·연락 정보·공개 링크 테마는 프로필 편집으로 */}
+          <section id="profile-edit" className="scroll-mt-16 max-md:hidden">
+            <Link href={`/${params.username}/edit`} className="flex items-center justify-between gap-3 rounded-xl border border-navy-500/30 bg-navy-500/5 px-5 py-4 hover:bg-navy-500/10" data-testid="settingsProfileEditLink">
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-charcoal-200">프로필 편집</span>
+                <span className="mt-1 block text-xs text-charcoal-500">사진·이름·소개·관심사·소셜 링크·연락 정보·경력·학력·공개 링크 테마·링크 페이지 버튼</span>
+              </span>
+              <span aria-hidden className="text-charcoal-500">›</span>
+            </Link>
+          </section>
+          <section id="account" className={`scroll-mt-16 space-y-6 ${ph("account")}`}>
+            <AccountInfo
               username={profile.username}
-              displayName={profile.display_name || ""}
-              birthDate={profile.birth_date || ""}
-              bio={profile.bio || ""}
-              socialLinks={profile.social_links || {}}
-              education={profile.education || []}
-              experience={profile.experience || []}
-              interests={profile.interests || []}
               email={(profile.email as string | null) ?? null}
               emailVerified={!!profile.email_verified}
               createdAt={profile.created_at}
+              birthDate={(profile.birth_date as string | null) ?? ""}
             />
+            <PasswordForm username={profile.username} />
           </section>
-
-          {contactForm && (
-            <section id="contact" className={`scroll-mt-16 ${ph("contact")}`}>
-              <ContactInfoForm initial={contactForm} />
-            </section>
-          )}
-
+          <section id="privacy" className={`scroll-mt-16 ${ph("privacy")}`}>
+            <PrivacySection initialPrivate={isPrivate} initialBlocked={blockedUsers} />
+          </section>
+          <section id="calendars" className={`scroll-mt-16 space-y-6 ${ph("calendars")}`}>
+            <WeekStartPicker initial={weekStart} />
+            <MyCalendars initial={myCalendars} googleConnected={googleConnected} />
+          </section>
           <section id="google" className={`scroll-mt-16 ${ph("google")}`}>
             {googleError && (
               <p role="alert" className="mb-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-500">
@@ -180,57 +174,13 @@ export default async function SettingsPage({
                   new Date().toISOString(),
               }))}
             />
-            {cardsOpenFor(userId) && (
-              <a
-                href={`/${params.username}/cards`}
-                data-testid="cardsEntry"
-                className="mt-3 flex items-center justify-between rounded-xl border border-charcoal-800/60 bg-charcoal-900/30 px-5 py-3 text-sm text-charcoal-200 hover:bg-charcoal-800/40 max-md:min-h-11"
-              >
-                <span>명함 → 구글 연락처 <span className="text-xs text-charcoal-500">(시험)</span></span>
-                <span aria-hidden className="text-charcoal-500">›</span>
-              </a>
-            )}
           </section>
-
-          <section id="link-theme" className={`scroll-mt-16 ${ph("link-theme")}`}>
-            <LinkThemePicker
-              username={params.username}
-              current={(profile?.link_theme as string | null) ?? null}
-            />
-          </section>
-
-          <section id="calendars" className={`scroll-mt-16 space-y-6 ${ph("calendars")}`}>
-            <WeekStartPicker initial={weekStart} />
-            <MyCalendars initial={myCalendars} googleConnected={googleConnected} />
-          </section>
-
           <section id="work-hours" className={`scroll-mt-16 ${ph("work-hours")}`}>
             <WorkHoursForm initial={workHours} />
           </section>
-
-          <section id="payment" className={`scroll-mt-16 ${ph("payment")}`}>
-            <PaymentInstructionsForm initial={paymentInstructions} />
-          </section>
-
-          {/* PC 왼쪽 메뉴의 '둘러보기' 묶음을 없애며(11/21 묶음 라) 휴대폰 설정 목록과 같은 자리로 옮긴 바로가기.
-              휴대폰은 SettingsPhoneList 가 같은 줄을 그리므로 여기는 PC 만. */}
-          <section id="services" className="scroll-mt-16 max-md:hidden">
-            <Link
-              href={`/${params.username}/services`}
-              className="flex items-center justify-between gap-3 rounded-xl border border-charcoal-800/60 bg-charcoal-900/40 px-5 py-4 hover:bg-charcoal-800/40"
-            >
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold text-charcoal-200">서비스 메뉴</span>
-                <span className="mt-1 block text-xs text-charcoal-500">예약에 붙이는 추가 메뉴</span>
-              </span>
-              <span aria-hidden className="text-charcoal-500">›</span>
-            </Link>
-          </section>
-
           <section id="locations" className={`scroll-mt-16 ${ph("locations")}`}>
             <LocationBuffersForm initial={locationBuffers} />
           </section>
-
           {/* iOS 설정 '사람 찾기'와 같은 기능 — 켜기·끄기는 오르빗 화면의 카드에 이미 있어 그리로 보낸다(11/21 묶음 다) */}
           <section id="people-import" className={`scroll-mt-16 ${ph("people-import")}`}>
             <Link
@@ -246,7 +196,47 @@ export default async function SettingsPage({
               <span aria-hidden className="text-charcoal-500">›</span>
             </Link>
           </section>
-
+          <section id="payment" className={`scroll-mt-16 ${ph("payment")}`}>
+            <PaymentInstructionsForm initial={paymentInstructions} />
+          </section>
+          {/* PC 왼쪽 메뉴의 '둘러보기' 묶음을 없애며(11/21 묶음 라) 휴대폰 설정 목록과 같은 자리로 옮긴 바로가기.
+              휴대폰은 SettingsPhoneList 가 같은 줄을 그리므로 여기는 PC 만. */}
+          <section id="services" className="scroll-mt-16 max-md:hidden">
+            <Link
+              href={`/${params.username}/services`}
+              className="flex items-center justify-between gap-3 rounded-xl border border-charcoal-800/60 bg-charcoal-900/40 px-5 py-4 hover:bg-charcoal-800/40"
+            >
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-charcoal-200">서비스 메뉴</span>
+                <span className="mt-1 block text-xs text-charcoal-500">예약에 붙이는 추가 메뉴</span>
+              </span>
+              <span aria-hidden className="text-charcoal-500">›</span>
+            </Link>
+          </section>
+          <section id="notifications" className={`scroll-mt-16 ${ph("notifications")}`}>
+            <NotificationPrefs initial={notifPrefs} />
+          </section>
+          <section id="theme" className={`scroll-mt-16 ${ph("theme")}`}>
+            <ThemeSection />
+          </section>
+          <section id="integrations" className={`scroll-mt-16 ${ph("integrations")}`}>
+            <IntegrationTokens initial={patRows} />
+          </section>
+          <section id="cards" className="scroll-mt-16 max-md:hidden">
+            {cardsOpenFor(userId) && (
+              <a
+                href={`/${params.username}/cards`}
+                data-testid="cardsEntry"
+                className="flex items-center justify-between rounded-xl border border-charcoal-800/60 bg-charcoal-900/30 px-5 py-3 text-sm text-charcoal-200 hover:bg-charcoal-800/40 max-md:min-h-11"
+              >
+                <span>명함 → 구글 연락처 <span className="text-xs text-charcoal-500">(시험)</span></span>
+                <span aria-hidden className="text-charcoal-500">›</span>
+              </a>
+            )}
+          </section>
+          <section id="referral" className={`scroll-mt-16 ${ph("referral")}`}>
+            <ReferralLink username={profile.username} />
+          </section>
           {/* PC 왼쪽 메뉴의 '둘러보기' 묶음을 없애며(11/21 묶음 라) 휴대폰 설정 목록과 같은 자리로 옮긴 바로가기.
               휴대폰은 SettingsPhoneList 가 같은 줄을 그리므로 여기는 PC 만. */}
           <section id="explore" className="scroll-mt-16 max-md:hidden">
@@ -261,31 +251,6 @@ export default async function SettingsPage({
               <span aria-hidden className="text-charcoal-500">›</span>
             </Link>
           </section>
-
-          <section id="referral" className={`scroll-mt-16 ${ph("referral")}`}>
-            <ReferralLink username={profile.username} />
-          </section>
-
-          <section id="notifications" className={`scroll-mt-16 ${ph("notifications")}`}>
-            <NotificationPrefs initial={notifPrefs} />
-          </section>
-
-          <section id="theme" className={`scroll-mt-16 ${ph("theme")}`}>
-            <ThemeSection />
-          </section>
-
-          <section id="integrations" className={`scroll-mt-16 ${ph("integrations")}`}>
-            <IntegrationTokens initial={patRows} />
-          </section>
-
-          <section id="account" className={`scroll-mt-16 ${ph("account")}`}>
-            <PasswordForm username={profile.username} />
-          </section>
-
-          <section id="privacy" className={`scroll-mt-16 ${ph("privacy")}`}>
-            <PrivacySection initialPrivate={isPrivate} initialBlocked={blockedUsers} />
-          </section>
-
           <section id="danger" className={`scroll-mt-16 ${ph("danger")}`}>
             <DeleteAccountSection username={profile.username} />
           </section>

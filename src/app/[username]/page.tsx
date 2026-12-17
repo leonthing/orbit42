@@ -7,6 +7,7 @@ import { socialIconFor } from "@/components/SocialIcon";
 import { toGridPost } from "@/components/posts/PhotoPostGrid";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { buttonClasses } from "@/components/PendingButton";
 import { notFound } from "next/navigation";
 import { FunnelBeacon } from "@/components/FunnelBeacon";
 import { getProfile, getSession } from "@/lib/auth";
@@ -414,6 +415,11 @@ export default async function PublicProfile({
               />
             </>
           )}
+          {isOwner && (
+            <Link href={`/${params.username}/edit`} className={`${buttonClasses({ variant: "secondary" })} max-md:hidden`} data-testid="profileEditPc">
+              프로필 편집
+            </Link>
+          )}
           {isOwner ? (
             <ProfileShareSheet
               url={profileUrl}
@@ -513,7 +519,7 @@ export default async function PublicProfile({
         <div className="space-y-3 md:hidden" data-testid="phoneProfile">
           <div className="grid grid-cols-2 gap-2">
             <Link
-              href={`/${params.username}/settings?tab=profile`}
+              href={`/${params.username}/edit`}
               className="flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-charcoal-800/50 text-sm font-medium text-charcoal-100"
             >
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.6} stroke="currentColor" aria-hidden>
