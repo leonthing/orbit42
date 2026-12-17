@@ -103,6 +103,9 @@ struct MainTabView: View {
     /// 승인·입금 확인 대기 예약 수 — 예약 탭 배지
     @State private var pendingBookings = PendingBookingsCounter()
     @Environment(\.scenePhase) private var scenePhase
+    /// 넓은 아이패드(1.12.0)면 사이드바 배치 — 아이폰·좁은 창은 그대로 탭
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    private var wideIPad: Bool { IPadLayout.isPad && sizeClass == .regular }
 
     /// DEBUG 데모/스크린샷용: DEMO_TAB 환경변수(calendar|orbit|bookings|asset|profile)로
     /// 시작 탭 지정 (simctl launch 는 SIMCTL_CHILD_DEMO_TAB=... 으로 전달)
@@ -129,6 +132,34 @@ struct MainTabView: View {
     }
 
     private var tabs: some View {
+        Group {
+            if wideIPad { IPadRootView() } else { tabView }
+        }
+        .environment(people)
+        .environment(pendingBookings)
+        .modifier(GoogleNotifyPrompt())
+        .task {
+            NotificationTapHandler.shared.router = router
+            await pendingBookings.refresh()
+            await EventReminders.shared.refresh()
+        }
+        // 둘러보기 안 탭 첫 진입 (1.8.0 집계) — 처음 보이는 탭도 센다
+        .onChange(of: router.selection, initial: true) { _, tab in
+            BrowseMode.shared.noteTab(tab.rawValue)
+        }
+        .onChange(of: BrowseMode.shared.active) { _, active in
+            if active { BrowseMode.shared.noteTab(router.selection.rawValue) }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                Task { await pendingBookings.refresh() }
+                // 다른 기기·웹에서 바뀐 일정도 앱을 열 때 알림에 반영
+                EventReminders.shared.refreshSoon()
+            }
+        }
+    }
+
+    private var tabView: some View {
         // 같은 탭을 다시 누르면 setter 가 같은 값으로 불린다 — 그때 '다시 누름'을 알린다 (개선-49)
         let selection = Binding<Tab>(
             get: { router.selection },
@@ -159,28 +190,6 @@ struct MainTabView: View {
             ProfileView()
                 .tabItem { Label("프로필", systemImage: "person.crop.circle") }
                 .tag(Tab.profile)
-        }
-        .environment(people)
-        .environment(pendingBookings)
-        .modifier(GoogleNotifyPrompt())
-        .task {
-            NotificationTapHandler.shared.router = router
-            await pendingBookings.refresh()
-            await EventReminders.shared.refresh()
-        }
-        // 둘러보기 안 탭 첫 진입 (1.8.0 집계) — 처음 보이는 탭도 센다
-        .onChange(of: router.selection, initial: true) { _, tab in
-            BrowseMode.shared.noteTab(tab.rawValue)
-        }
-        .onChange(of: BrowseMode.shared.active) { _, active in
-            if active { BrowseMode.shared.noteTab(router.selection.rawValue) }
-        }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active {
-                Task { await pendingBookings.refresh() }
-                // 다른 기기·웹에서 바뀐 일정도 앱을 열 때 알림에 반영
-                EventReminders.shared.refreshSoon()
-            }
         }
     }
 }

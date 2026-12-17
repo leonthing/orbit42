@@ -3,7 +3,7 @@ import SwiftUI
 /// 예약 탭 — 받은 예약(host) / 내가 한 예약(guest) 관리.
 /// 수락·거절·완료 처리(host), 예약 취소(guest)를 지원한다.
 struct BookingsView: View {
-    @State private var viewModel = BookingsViewModel()
+    @State private var viewModel: BookingsViewModel
     /// "예약 취소" 확인 다이얼로그 대상 (guest)
     @State private var cancelTarget: GuestBooking?
     /// "목록에서 삭제" 확인 다이얼로그 대상 예약 id 들 (한 개 또는 편집에서 고른 여러 개)
@@ -26,6 +26,15 @@ struct BookingsView: View {
     var embedded = false
     /// 예약 탭처럼 바깥에서 받은/내가 한 예약을 고르는 경우 — 자체 세그먼트를 숨기고 이 값을 따른다.
     var forcedSegment: BookingsViewModel.Segment? = nil
+    /// 넓은 아이패드: 고른 예약을 오른쪽 칸으로(push 대신)
+    @Environment(\.bookingSplitSelect) private var splitSelect
+
+    /// viewModel 은 넓은 아이패드에서 오른쪽 상세 칸과 같이 쓰려고 바깥에서 줄 수 있다(없으면 기존처럼 자체 생성)
+    init(embedded: Bool = false, forcedSegment: BookingsViewModel.Segment? = nil, viewModel: BookingsViewModel? = nil) {
+        self.embedded = embedded
+        self.forcedSegment = forcedSegment
+        _viewModel = State(initialValue: viewModel ?? BookingsViewModel())
+    }
 
     var body: some View {
         if embedded {
@@ -170,13 +179,7 @@ struct BookingsView: View {
                     await viewModel.acceptTimeRequest(request.id, startAt: start)
                 }
             }
-            .navigationDestination(item: $detailTarget) { target in
-                BookingDetailView(
-                    viewModel: viewModel,
-                    bookingId: target.id,
-                    role: target.role
-                )
-            }
+            .modifier(BookingDetailNav(target: $detailTarget, viewModel: viewModel, splitSelect: splitSelect))
             .task {
                 await viewModel.load()
                 #if DEBUG
@@ -1294,5 +1297,27 @@ private struct ArchivedRowActions: ViewModifier {
                     Label("삭제", systemImage: "trash")
                 }
             }
+    }
+}
+
+
+/// 예약 상세로 가는 길 — 아이폰은 push, 넓은 아이패드는 오른쪽 칸(splitSelect)으로 넘기고 목록은 그대로.
+private struct BookingDetailNav: ViewModifier {
+    @Binding var target: BookingDetailTarget?
+    let viewModel: BookingsViewModel
+    let splitSelect: ((BookingDetailTarget) -> Void)?
+
+    func body(content: Content) -> some View {
+        if let splitSelect {
+            content.onChange(of: target) { _, t in
+                guard let t else { return }
+                splitSelect(t)
+                target = nil
+            }
+        } else {
+            content.navigationDestination(item: $target) { t in
+                BookingDetailView(viewModel: viewModel, bookingId: t.id, role: t.role)
+            }
+        }
     }
 }

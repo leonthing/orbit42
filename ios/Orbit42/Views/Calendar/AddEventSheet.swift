@@ -2,7 +2,10 @@ import SwiftUI
 
 /// 이벤트 추가 시트 — POST /api/v1/calendar/events
 struct AddEventSheet: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) private var systemDismiss
+    /// 아이패드 오른쪽 패널 안에서 만들 때 — 저장·취소 뒤 패널을 비운다
+    var onClose: (() -> Void)? = nil
+    private func dismiss() { if let onClose { onClose() } else { systemDismiss() } }
 
     let viewModel: CalendarViewModel
 
@@ -28,9 +31,12 @@ struct AddEventSheet: View {
         initialCalendarId: String? = nil,
         initialLocation: String? = nil,
         followUpOf: String? = nil
+        ,
+        onClose: (() -> Void)? = nil
     ) {
         self.viewModel = viewModel
         self.followUpOf = followUpOf
+        self.onClose = onClose
         _title = State(initialValue: initialTitle)
         _locationText = State(initialValue: initialLocation ?? "")
         _pendingParticipants = State(initialValue: initialParticipants)

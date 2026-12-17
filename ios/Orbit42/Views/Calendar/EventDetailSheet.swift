@@ -33,7 +33,10 @@ private enum AssetBucketChoice: String, CaseIterable, Identifiable {
 /// 수정: EditEventSheet(PATCH), 삭제: confirmationDialog → DELETE,
 /// 자산 분류: PUT /api/v1/time-asset/event-bucket (선택 즉시 저장).
 struct EventDetailSheet: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) private var systemDismiss
+    /// 아이패드 오른쪽 패널 안에서 열 때 — 닫기·삭제 뒤 패널을 비운다(시트가 아니라 dismiss 가 아무 일도 안 하므로)
+    var onClose: (() -> Void)? = nil
+    private func dismiss() { if let onClose { onClose() } else { systemDismiss() } }
     @Environment(TabRouter.self) private var router
 
     let viewModel: CalendarViewModel
@@ -103,9 +106,10 @@ struct EventDetailSheet: View {
     /// 완료 체크 초록 — 웹과 동일한 #22c55e
     private static let completedGreen = Color(hexString: "#22c55e") ?? .green
 
-    init(viewModel: CalendarViewModel, event: CalendarEvent) {
+    init(viewModel: CalendarViewModel, event: CalendarEvent, onClose: (() -> Void)? = nil) {
         self.viewModel = viewModel
         self.event = event
+        self.onClose = onClose
         _selectedBucket = State(initialValue: event.bucketOverride)
         _earningKrw = State(initialValue: event.earningKrw)
         _isCompleted = State(initialValue: event.completed)

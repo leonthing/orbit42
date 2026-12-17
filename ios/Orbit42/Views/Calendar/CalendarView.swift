@@ -5,7 +5,25 @@ import SwiftUI
 struct CalendarView: View {
     /// 할 일 목록 (1.9.0)
     @State private var showingTodos = false
-    @State private var viewModel = CalendarViewModel()
+    @State private var viewModel: CalendarViewModel
+    /// 넓은 아이패드(1.12.0): 일정 열기·만들기를 오른쪽 패널로, 주간 보기로 가는 단추. 아이폰은 모두 nil(기존 시트 그대로)
+    private let onOpenOverride: ((CalendarEvent) -> Void)?
+    private let onAddOverride: ((Date?) -> Void)?
+    private let onWeekMode: (() -> Void)?
+
+    init(viewModel: CalendarViewModel? = nil, onOpen: ((CalendarEvent) -> Void)? = nil, onAdd: ((Date?) -> Void)? = nil, onWeekMode: (() -> Void)? = nil) {
+        _viewModel = State(initialValue: viewModel ?? CalendarViewModel())
+        onOpenOverride = onOpen
+        onAddOverride = onAdd
+        self.onWeekMode = onWeekMode
+    }
+
+    private func open(_ event: CalendarEvent) {
+        if let onOpenOverride { onOpenOverride(event) } else { selectedEvent = event }
+    }
+    private func add(_ start: Date?) {
+        if let onAddOverride { onAddOverride(start) } else { addRequest = AddRequest(start: start) }
+    }
     /// 새 일정 화면 — 시작 시각을 요청에 실어 보내야 꾹 누르기 경로에서도 누른 자리 시각이 들어간다
     @State private var addRequest: AddRequest?
 
@@ -201,7 +219,7 @@ struct CalendarView: View {
             await viewModel.loadDisplayedMonth(force: true)
             if let event = viewModel.currentMonthData?.events
                 .first(where: { $0.id == request.eventId }) {
-                selectedEvent = event
+                open(event)
             }
         }
     }
@@ -298,6 +316,13 @@ struct CalendarView: View {
                     .accessibilityIdentifier("calendar.todos")
                 }
             }
+            if let onWeekMode {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: onWeekMode) { Image(systemName: "rectangle.split.3x1") }
+                        .accessibilityLabel("주간 보기")
+                        .accessibilityIdentifier("ipad.weekMode")
+                }
+            }
             // 보기 전환 — 월 ↔ 일(시간축)
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -309,7 +334,7 @@ struct CalendarView: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
-                    addRequest = AddRequest(start: nil)
+                    add(nil)
                 } label: {
                     Image(systemName: "plus")
                 }
@@ -706,10 +731,10 @@ struct CalendarView: View {
                 events: viewModel.events(on: day),
                 calendars: viewModel.calendars,
                 calendar: calendar,
-                onOpen: { selectedEvent = $0 },
+                onOpen: { open($0) },
                 onToggleCompletion: { toggleCompletion($0) },
                 onAddAt: { start in
-                    addRequest = AddRequest(start: start)
+                    add(start)
                 },
                 canMove: canMove,
                 onRetime: { event, newStart, newEnd in
@@ -940,7 +965,7 @@ struct CalendarView: View {
                     } onLongPress: {
                         // 꾹 누르기 → 그 날짜로 새 일정 (시작 시각은 새 일정 화면 기본값)
                         viewModel.selectedDate = day
-                        addRequest = AddRequest(start: nil)
+                        add(nil)
                     }
                 } else {
                     Color.clear.frame(height: 46)
@@ -1064,7 +1089,7 @@ struct CalendarView: View {
                 if showsGettingStarted {
                     GettingStartedCard(
                         state: gettingStarted,
-                        onAddEvent: { addRequest = AddRequest(start: nil) },
+                        onAddEvent: { add(nil) },
                         onCreateLink: { router.openNewBookingLink() }
                     )
                     .padding(.top, 14)
@@ -1106,7 +1131,7 @@ struct CalendarView: View {
                             event: event,
                             calendars: viewModel.calendars,
                             onToggleCompletion: { toggleCompletion(event) },
-                            onOpen: { selectedEvent = event }
+                            onOpen: { open(event) }
                         )
                     }
                 }

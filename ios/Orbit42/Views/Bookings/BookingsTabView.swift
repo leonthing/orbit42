@@ -48,7 +48,39 @@ struct BookingsTabView: View {
         return .received
     }
 
+    /// 넓은 아이패드(1.12.0): 받은/내가 한 예약은 목록 | 상세·대화 2단
+    @Environment(\.wideIPad) private var wideIPad
+    @State private var splitViewModel = BookingsViewModel()
+    @State private var splitTarget: BookingDetailTarget?
+
+    private var isSplit: Bool { wideIPad && (section == .received || section == .sent) }
+
     var body: some View {
+        if isSplit {
+            HStack(spacing: 0) {
+                listStack
+                    .frame(width: 420)
+                    .environment(\.bookingSplitSelect, { splitTarget = $0 })
+                Divider()
+                NavigationStack {
+                    if let t = splitTarget {
+                        BookingDetailView(viewModel: splitViewModel, bookingId: t.id, role: t.role)
+                            .id(t)
+                    } else {
+                        ContentUnavailableView("예약을 골라 주세요", systemImage: "checkmark.circle", description: Text("왼쪽 목록에서 예약을 누르면 여기에 상세와 대화가 보여요."))
+                            .background(Theme.background)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("ipadBookingDetailColumn")
+            }
+            .background(Theme.background)
+        } else {
+            listStack
+        }
+    }
+
+    private var listStack: some View {
         NavigationStack(path: $path) {
             ZStack {
                 Theme.background.ignoresSafeArea()
@@ -67,7 +99,8 @@ struct BookingsTabView: View {
                     switch section {
                     case .received, .sent:
                         // 같은 인스턴스를 유지해야 받은/내가 한 예약 사이를 오갈 때 다시 불러오지 않는다.
-                        BookingsView(embedded: true, forcedSegment: section == .sent ? .guest : .host)
+                        BookingsView(embedded: true, forcedSegment: section == .sent ? .guest : .host,
+                                     viewModel: wideIPad ? splitViewModel : nil)
                     case .chats:
                         DmListView()
                     case .links:
