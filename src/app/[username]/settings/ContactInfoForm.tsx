@@ -17,6 +17,8 @@ export function ContactInfoForm({ initial }: { initial: ContactForm }) {
   const toast = useToast();
   const [form, setForm] = useState(initial);
   const [pending, start] = useTransition();
+  /** 저장이 거절된 칸과 이유 — 그 칸 바로 밑에 보인다 */
+  const [bad, setBad] = useState<{ key: ContactKey; msg: string } | null>(null);
   const set = (k: ContactKey, patch: Partial<ContactForm[ContactKey]>) =>
     setForm((f) => ({ ...f, [k]: { ...f[k], ...patch } }));
   return (
@@ -28,7 +30,14 @@ export function ContactInfoForm({ initial }: { initial: ContactForm }) {
         e.preventDefault();
         start(async () => {
           const r = await saveMyContactInfo(form);
-          if ("error" in r) return void toast.error(r.error ?? "저장에 실패했어요.");
+          if ("error" in r) {
+            if ("field" in r && r.field) {
+              setBad({ key: r.field, msg: r.error ?? "" });
+              document.getElementById(`contact-${r.field}`)?.focus();
+            }
+            return void toast.error(r.error ?? "저장에 실패했어요.");
+          }
+          setBad(null);
           setForm(
             Object.fromEntries(
               CONTACT_KEYS.map((k) => [k, { value: r.row[k] ?? "", show: r.row[`show_${k}`] }]),
@@ -69,9 +78,19 @@ export function ContactInfoForm({ initial }: { initial: ContactForm }) {
               maxLength={INPUT[k].max}
               placeholder={INPUT[k].placeholder}
               autoComplete="off"
-              onChange={(e) => set(k, e.target.value.trim() ? { value: e.target.value } : { value: e.target.value, show: false })}
+              aria-invalid={bad?.key === k || undefined}
+              aria-describedby={bad?.key === k ? `contact-${k}-error` : undefined}
+              onChange={(e) => {
+                if (bad?.key === k) setBad(null);
+                set(k, e.target.value.trim() ? { value: e.target.value } : { value: e.target.value, show: false });
+              }}
               className="w-full min-h-11 rounded-lg border border-charcoal-800/70 bg-[rgb(var(--bg-base))] px-3 py-2 text-base text-charcoal-100 placeholder:text-charcoal-600 focus:border-navy-400 focus:outline-none md:text-sm"
             />
+            {bad?.key === k && (
+              <p id={`contact-${k}-error`} role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400" data-testid={`contactError-${k}`}>
+                {bad.msg}
+              </p>
+            )}
             {form[k].show && (
               <p className="mt-1 text-xs text-charcoal-500">로그아웃한 사람 누구나 볼 수 있어요(차단한 사람 포함)</p>
             )}

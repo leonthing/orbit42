@@ -11,7 +11,7 @@ export async function saveMyContactInfo(input: unknown) {
   const userId = await requireUserId();
   if (!contactOpenFor(userId)) return { error: "아직 쓸 수 없는 기능이에요." };
   const parsed = parseContactForm(input);
-  if ("error" in parsed) return { error: parsed.error };
+  if ("error" in parsed) return { error: parsed.error, field: parsed.field };
   const { error } = await getAdminClient()
     .from("user_contact_info")
     .upsert({ user_id: userId, ...parsed.row, updated_at: new Date().toISOString() });

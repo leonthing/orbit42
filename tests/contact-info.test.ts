@@ -81,3 +81,37 @@ test("공개 스위치: 기본 꺼짐, CONTACT_PUBLIC=1 이면 모두, CONTACT_O
     process.env = keep;
   }
 });
+
+test("전화번호: 복사·자동 완성 문자를 바로잡아 저장, 내선 허용, 거절은 그 칸을 알려 줌", () => {
+  const save = (v: string) => parseContactForm({ phone: on(v) });
+  const ok: [string, string][] = [
+    ["010-1234-5678", "010-1234-5678"], ["\u202A010-1234-5678\u202C", "010-1234-5678"], ["\u202A+82 10-1234-5678\u202C", "+82 10-1234-5678"],
+    ["\u200E010-1234-5678", "010-1234-5678"], ["010\u20111234\u20115678", "010-1234-5678"], ["010–1234–5678", "010-1234-5678"],
+    ["０１０-１２３４-５６７８", "010-1234-5678"], ["010\u00A01234\u00A05678", "010 1234 5678"],
+    ["+82 (0)10-1234-5678", "+82 (0)10-1234-5678"],
+  ];
+  for (const [input, want] of ok) {
+    const r = save(input);
+    assert.ok(!("error" in r), input);
+    if (!("error" in r)) { assert.equal(r.row.phone, want, input); assert.equal(r.row.show_phone, true); }
+  }
+  // 내선·*·# 는 거절 — tel: 링크(웹·앱 아이콘 모두 숫자만 남긴다)에서 본 번호 뒤에 이어 붙어 다른 번호로 걸리지 않게
+  for (const bad of ["전화해", "12", "010-1234-5678; drop", "*123#", "02-123-4567 ext. 12", "02-123-4567 내선 12", "02-123-4567 x12", "010-1234-5678#1"]) {
+    const r = save(bad);
+    assert.ok("error" in r && r.field === "phone", bad);
+  }
+  // 저장되는 값은 숫자·+ 외엔 기호뿐이라 tel: 은 본 번호 그대로
+  for (const [input] of ok) {
+    const r = save(input);
+    if (!("error" in r)) assert.match(contactHref("phone", r.row.phone!)!, /^tel:\+?\d{9,13}$/, input);
+  }
+  assert.equal(contactHref("phone", "+82 (0)10-1234-5678"), "tel:+8201012345678");
+  // 옛 값이 남아 있어도 공개 판정에서 한 번 더 거른다
+  assert.deepEqual(publicContactOf({ phone: "02-123-4567 내선 12", show_phone: true }), {});
+});
+
+test("이메일·웹사이트도 보이지 않는 문자를 뺀다", () => {
+  const r = parseContactForm({ email: on("\u202Aa@example.com\u202C"), website: on("\u200Bexample.com") });
+  assert.ok(!("error" in r));
+  if (!("error" in r)) { assert.equal(r.row.email, "a@example.com"); assert.equal(r.row.website, "https://example.com/"); }
+});

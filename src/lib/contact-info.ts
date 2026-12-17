@@ -16,8 +16,16 @@ export const CONTACT_LABEL: Record<ContactKey, string> = {
   address: "주소",
 };
 
+/** 보이지 않는 서식 문자(연락처 복사·자동 완성이 붙이는 방향 표시 U+202A~202E·U+2066~2069, LRM, 폭 없는 공백, BOM 등) */
+const INVISIBLE = new RegExp("\\p{Cf}", "gu");
+/** 여러 가지 대시(줄바꿈 안 되는 하이픈·en/em dash·빼기 기호·전각) → '-' */
+const DASHES = /[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g;
+/** 전화번호 — 숫자와 + - ( ) . 공백만. 내선·*·# 는 받지 않는다(tel: 링크에서 본 번호에 이어 붙어 다른 번호로 걸리므로, 앱 아이콘 포함) */
+const PHONE = /^\+?[\d\s().-]{3,40}$/;
+
 function normalizeValue(key: ContactKey, raw: string): string | null {
-  const v = raw.normalize("NFC").trim();
+  // 주소는 글자 모양을 바꾸지 않는다(NFC). 나머지는 전각 숫자·문자를 반각으로(NFKC).
+  const v = raw.replace(INVISIBLE, "").normalize(key === "address" ? "NFC" : "NFKC").trim();
   if (key === "website") {
     if (v.length > 300 || /\s/.test(v)) return null;
     // scheme 이 있으면 그대로 검사(http·https 만), 없으면 https:// 를 붙인다. 'host:8080' 은 scheme 이 아니다.
@@ -26,7 +34,8 @@ function normalizeValue(key: ContactKey, raw: string): string | null {
     return url && url.length <= 300 ? url : null;
   }
   if (key === "phone") {
-    return /^\+?[\d\s().-]{3,40}$/.test(v) && v.replace(/\D/g, "").length >= 3 && !/[\r\n]/.test(v) ? v : null;
+    const p = v.replace(DASHES, "-").replace(/\s+/g, " ");
+    return PHONE.test(p) && p.replace(/\D/g, "").length >= 3 ? p : null;
   }
   if (key === "email") {
     return v.length <= 254 && /^[^\s@,;:<>"?&]+@[^\s@,;:<>"?&]+\.[^\s@,;:<>"?&.]+$/.test(v) ? v : null;
@@ -36,13 +45,13 @@ function normalizeValue(key: ContactKey, raw: string): string | null {
 
 const INVALID: Record<ContactKey, string> = {
   website: "웹사이트는 http(s) 주소만 넣을 수 있어요.",
-  phone: "전화번호는 숫자와 + - ( ) 로 적어 주세요.",
+  phone: "전화번호는 숫자와 + - ( ) 로 적어 주세요. 내선 번호는 빼고 적어 주세요.",
   email: "이메일 주소를 확인해 주세요.",
   address: "주소는 300자까지 적을 수 있어요.",
 };
 
 /** 저장할 때 — 허용한 칸만 읽고 검사한다. 빈 칸은 null + 공개 꺼짐. */
-export function parseContactForm(input: unknown): { row: ContactRow } | { error: string } {
+export function parseContactForm(input: unknown): { row: ContactRow } | { error: string; field: ContactKey } {
   const src = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
   const row = {} as Record<string, string | boolean | null>;
   for (const k of CONTACT_KEYS) {
@@ -54,7 +63,7 @@ export function parseContactForm(input: unknown): { row: ContactRow } | { error:
       continue;
     }
     const v = normalizeValue(k, raw);
-    if (v === null) return { error: INVALID[k] };
+    if (v === null) return { error: INVALID[k], field: k };
     row[k] = v;
     row[`show_${k}`] = f.show === true;
   }
