@@ -2,7 +2,6 @@ import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
 import QRCode from "qrcode";
 import { getProfile } from "@/lib/auth";
-import { listPublicSlotsByUsername } from "@/lib/slots";
 import { storyTemplate } from "@/lib/story-templates";
 import { SITE } from "@/lib/constants";
 import { storyFonts } from "@/lib/og-font";
@@ -11,159 +10,58 @@ import { getAdminClient } from "@/lib/supabase";
 export const runtime = "nodejs";
 
 /**
- * 인스타 스토리용 프로필 이미지 (1080×1920 PNG).
+ * 인스타 스토리용 프로필 이미지 (1080×1920 PNG) — '프로필 공유' 카드와 같은 모양(12/17 Leo).
  *   /api/story/{username}?t=indigo|sunset|forest|paper|midnight
- * 공개 링크 페이지에 이미 보이는 정보만 쓴다. 비공개 계정은 만들지 않는다.
+ * 공개 링크 페이지에 이미 보이는 정보(사진·이름·아이디·소개)와 프로필 주소 QR 만. 비공개 계정은 만들지 않는다.
+ * 인스타 화면이 위 ~220px·아래 ~340px 를 가리므로 내용은 그 사이에 둔다.
  */
 export async function GET(request: NextRequest, { params }: { params: { username: string } }) {
   const profile = await getProfile(params.username);
   if (!profile) return new Response("Not found", { status: 404 });
-  const { data: priv } = await getAdminClient()
-    .from("users")
-    .select("is_private")
-    .eq("username", params.username)
-    .single();
-  if ((priv as { is_private: boolean | null } | null)?.is_private) {
-    return new Response("Not found", { status: 404 });
-  }
+  const { data: priv } = await getAdminClient().from("users").select("is_private").eq("username", params.username).single();
+  if ((priv as { is_private: boolean | null } | null)?.is_private) return new Response("Not found", { status: 404 });
 
   const t = storyTemplate(request.nextUrl.searchParams.get("t"));
-  const slots = (await listPublicSlotsByUsername(params.username))
-    .filter((s) => s.pricing_model !== "auction")
-    .slice(0, 3);
+  const light = t.key === "paper";
   const name = (profile.display_name as string | null) || profile.username;
-  const bio = ((profile.bio as string | null) ?? "").replace(/\s+/g, " ").trim().slice(0, 70);
-  const interests = ((profile.interests as string[] | null) ?? []).slice(0, 3);
+  const bio = ((profile.bio as string | null) ?? "").replace(/\s+/g, " ").trim();
   const url = `${SITE.url}/${profile.username}`;
-  const shortUrl = url.replace(/^https?:\/\//, "");
-  const headline = "DM 대신, 링크로 시간을 예약하세요";
-  const priceOf = (c: number) => (c > 0 ? `₩${Math.round(c / 100).toLocaleString("ko-KR")}` : "무료");
-
-  const qr = await QRCode.toDataURL(url, {
-    margin: 1,
-    width: 320,
-    errorCorrectionLevel: "M",
-    color: { dark: t.qrDark, light: t.qrLight },
-  });
-  const allText =
-    name + profile.username + bio + interests.join("") + headline + shortUrl +
-    slots.map((s) => s.title + s.duration_min + priceOf(s.price_cents)).join("") +
-    "@열어 둔 시간분·orbit42 링크로 예약받기→";
-  const fonts = await storyFonts(allText);
+  const shortUrl = `orbit42.org/${profile.username}`;
+  const qr = await QRCode.toDataURL(url, { margin: 0, width: 560, errorCorrectionLevel: "M", color: { dark: "#16161C", light: "#FFFFFF" } });
+  const fonts = await storyFonts(name + profile.username + bio + shortUrl + "@orbit42….");
+  const nameSize = name.length > 16 ? 54 : name.length > 10 ? 68 : 84;
+  const ring = light ? "rgba(24,24,27,0.12)" : "rgba(255,255,255,0.55)";
+  const chip = light ? "rgba(24,24,27,0.07)" : "rgba(255,255,255,0.14)";
 
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          background: `linear-gradient(180deg, ${t.from} 0%, ${t.to} 100%)`,
-          fontFamily: "KR",
-          color: t.text,
-          padding: "240px 90px 360px",
-        }}
-      >
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center",
+        background: `linear-gradient(160deg, ${t.from} 0%, ${t.to} 100%)`, fontFamily: "KR", color: t.text, padding: "250px 90px 360px" }}>
         {profile.avatar_url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={profile.avatar_url as string}
-            width={220}
-            height={220}
-            style={{ borderRadius: 110, objectFit: "cover", border: `6px solid ${t.accent}` }}
-            alt=""
-          />
+          <img src={profile.avatar_url as string} width={240} height={240} alt="" style={{ borderRadius: 120, objectFit: "cover", border: `6px solid ${ring}` }} />
         ) : (
-          <div
-            style={{
-              width: 220,
-              height: 220,
-              borderRadius: 110,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              background: t.pillBg,
-              color: t.pillText,
-              fontSize: 100,
-              fontWeight: 900,
-            }}
-          >
+          <div style={{ width: 240, height: 240, borderRadius: 120, display: "flex", alignItems: "center", justifyContent: "center",
+            background: chip, border: `6px solid ${ring}`, fontSize: 106, fontWeight: 900 }}>
             {name.slice(0, 1).toUpperCase()}
           </div>
         )}
-        <div style={{ fontSize: 76, fontWeight: 900, marginTop: 40, letterSpacing: -1 }}>{name}</div>
-        <div style={{ fontSize: 34, color: t.sub, marginTop: 6 }}>{`@${profile.username}`}</div>
+        <div style={{ display: "block", fontSize: nameSize, fontWeight: 900, marginTop: 34, textAlign: "center", lineHeight: 1.22, maxWidth: 900, lineClamp: 2, wordBreak: "keep-all" }}>{name}</div>
+        <div style={{ fontSize: 38, color: t.sub, marginTop: 8 }}>{`@${profile.username}`}</div>
         {bio && (
-          <div style={{ fontSize: 34, fontWeight: 700, color: t.sub, marginTop: 28, textAlign: "center", lineHeight: 1.4 }}>
-            {bio}
-          </div>
+          <div style={{ display: "block", fontSize: 36, fontWeight: 700, color: t.sub, marginTop: 20, textAlign: "center", lineHeight: 1.4, maxWidth: 860, lineClamp: 2 }}>{bio}</div>
         )}
-        {interests.length > 0 && (
-          <div style={{ display: "flex", gap: 14, marginTop: 28 }}>
-            {interests.map((i) => (
-              <div
-                key={i}
-                style={{ display: "flex", fontSize: 28, fontWeight: 700, padding: "10px 26px", borderRadius: 999, border: `2px solid ${t.accent}` }}
-              >
-                {i}
-              </div>
-            ))}
-          </div>
-        )}
-
-        <div style={{ fontSize: 46, fontWeight: 900, marginTop: 64, textAlign: "center" }}>{headline}</div>
-
-        {slots.length > 0 && (
-          <div style={{ display: "flex", flexDirection: "column", width: "100%", marginTop: 34, gap: 16 }}>
-            <div style={{ fontSize: 28, fontWeight: 700, color: t.sub }}>열어 둔 시간</div>
-            {slots.map((s) => (
-              <div
-                key={s.id}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  padding: "24px 32px",
-                  borderRadius: 28,
-                  background: "rgba(255,255,255,0.14)",
-                  border: `2px solid ${t.accent}`,
-                }}
-              >
-                <div style={{ fontSize: 34, fontWeight: 700, maxWidth: 620, overflow: "hidden" }}>{s.title}</div>
-                <div style={{ fontSize: 30, fontWeight: 700, color: t.sub }}>
-                  {`${s.duration_min}분 · ${priceOf(s.price_cents)}`}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <div style={{ display: "flex", flex: 1 }} />
-        <div style={{ display: "flex", alignItems: "center", gap: 32, width: "100%" }}>
+        <div style={{ display: "flex", flex: 1, minHeight: 48 }} />
+        <div style={{ display: "flex", padding: 40, borderRadius: 52, background: "#FFFFFF", boxShadow: "0 16px 40px rgba(0,0,0,0.18)" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={qr} width={200} height={200} style={{ borderRadius: 18 }} alt="" />
-          <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-            <div
-              style={{
-                display: "flex",
-                alignSelf: "flex-start",
-                fontSize: 42,
-                fontWeight: 900,
-                padding: "16px 40px",
-                borderRadius: 999,
-                background: t.pillBg,
-                color: t.pillText,
-              }}
-            >
-              예약하기 →
-            </div>
-            <div style={{ fontSize: 30, fontWeight: 700, color: t.sub }}>{shortUrl}</div>
-          </div>
+          <img src={qr} width={460} height={460} alt="" />
         </div>
-        <div style={{ display: "flex", marginTop: 30, fontSize: 28, fontWeight: 700, color: t.sub }}>
-          orbit42 · 링크로 예약받기
+        <div style={{ display: "flex", fontSize: 34, fontWeight: 700, padding: "14px 38px", borderRadius: 999, background: chip, marginTop: 40 }}>{shortUrl}</div>
+        <div style={{ display: "flex", alignItems: "center", marginTop: 26, gap: 14 }}>
+          <div style={{ display: "flex", width: 40, height: 40, borderRadius: 20, border: `6px solid ${t.text}`, alignItems: "center", justifyContent: "center" }}>
+            <div style={{ width: 12, height: 12, borderRadius: 6, background: t.text }} />
+          </div>
+          <div style={{ fontSize: 38, fontWeight: 900, letterSpacing: 1 }}>orbit42</div>
         </div>
       </div>
     ),

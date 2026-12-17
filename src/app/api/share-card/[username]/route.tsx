@@ -60,7 +60,7 @@ export async function GET(request: NextRequest, { params }: { params: { username
           </div>
         )}
         <div style={{ display: "block", fontSize: withQr ? Math.min(nameSize, 58) : nameSize, fontWeight: 900, marginTop: withQr ? 24 : 52,
-          textAlign: "center", lineHeight: 1.22, maxWidth: 900, lineClamp: 2 }}>
+          textAlign: "center", lineHeight: 1.22, maxWidth: 900, lineClamp: 2, wordBreak: "keep-all" }}>
           {name}
         </div>
         <div style={{ fontSize: withQr ? 32 : 40, color: "rgba(255,255,255,0.72)", marginTop: 8 }}>{`@${profile.username}`}</div>
