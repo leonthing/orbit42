@@ -92,3 +92,14 @@ export function contactIcons(contact: Partial<Record<"website" | "phone" | "emai
   if (contact.email) out.push({ key: "email", label: "이메일", href: `mailto:${encodeURIComponent(contact.email).replace(/%40/g, "@")}`, icon: MAIL_ICON, external: false });
   return out;
 }
+
+/**
+ * 아이콘 줄이 휴대폰에서 두 줄이 될 때 고르게(8개면 4+4, 7개면 4+3) — 넓은 화면에서는 한 줄 그대로.
+ * n 개를 한 줄에 못 놓는 폭(8개 < 480px, 7개 < 380px)에서만 줄 폭을 절반 개수만큼으로 묶는다.
+ */
+export function evenRowStyle(n: number, item: number, gap: number): { className: string; style?: React.CSSProperties } {
+  if (n < 7) return { className: "" };
+  const per = Math.ceil(n / 2);
+  const w = per * item + (per - 1) * gap;
+  return { className: n >= 8 ? "max-[479px]:max-w-[var(--icon-row)]" : "max-[379px]:max-w-[var(--icon-row)]", style: { ["--icon-row" as string]: `${w}px` } };
+}

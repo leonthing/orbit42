@@ -2,7 +2,7 @@ import { hiddenFrom, PRIVATE_PROFILE_METADATA } from "@/lib/profile-privacy";
 import { LineIcon } from "@/components/LineIcon";
 import { PrivateProfileScreen } from "@/components/PrivateProfileScreen";
 import { safeSocialLinks } from "@/lib/social-links";
-import { contactIcons } from "@/components/SocialIcon";
+import { contactIcons, evenRowStyle } from "@/components/SocialIcon";
 import { socialIconFor } from "@/components/SocialIcon";
 import { toGridPost } from "@/components/posts/PhotoPostGrid";
 import type { Metadata } from "next";
@@ -266,6 +266,7 @@ export default async function PublicProfile({
   // (소유자는 아래의 대시보드 화면을 그대로 쓴다)
   // 주인 화면 소셜 줄 끝의 연락 아이콘 — 손님에게 보이는 것과 같은 판정(공개 켠 칸만)
   const ownContactIcons = asVisitor ? [] : contactIcons((await visibleContactFor(params.username, params.username))?.contact);
+  const ownEven = evenRowStyle(Object.values(socialLinks).filter(Boolean).length + ownContactIcons.length, 44, 0);
   if (asVisitor) {
     // 연락 정보: 공개를 켠 칸만, 차단 관계면 없음. '손님으로 보기'는 로그인 안 한 손님 기준.
     const contact = (await visibleContactFor(params.username, guestPreview ? null : (session?.username ?? null)))?.contact ?? null;
@@ -463,7 +464,7 @@ export default async function PublicProfile({
           )}
           {/* iOS 프로필 소셜 줄과 같게: 단색 아이콘, 34px 동그라미(은은한 채움), 누르는 영역 44px(11/21 Leo) */}
           {(Object.values(socialLinks).some(Boolean) || ownContactIcons.length > 0) && (
-            <div className="-ml-[5px] flex flex-wrap items-center" data-testid="profileSocials">
+            <div className={`-ml-[5px] flex flex-wrap items-center ${ownEven.className}`} style={ownEven.style} data-testid="profileSocials">
               {Object.entries(socialLinks)
                 .filter(([, v]) => !!v)
                 .map(([k, v]) => {

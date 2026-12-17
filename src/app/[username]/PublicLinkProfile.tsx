@@ -3,7 +3,7 @@ import { LineIcon } from "@/components/LineIcon";
 import { AppStoreAwareLink } from "@/components/AppStoreAwareLink";
 import { FollowButton } from "./FollowButton";
 import type { SocialLinks } from "@/lib/auth";
-import { SOCIAL_ICONS, contactIcons } from "@/components/SocialIcon";
+import { SOCIAL_ICONS, contactIcons, evenRowStyle } from "@/components/SocialIcon";
 import { resolveLinkTheme } from "@/lib/link-themes";
 import type { CustomLink } from "@/lib/custom-links";
 import { PhotoPostGrid, type GridPost } from "@/components/posts/PhotoPostGrid";
@@ -106,6 +106,7 @@ export function PublicLinkProfile({
   }>;
 
   const contactRow = contactIcons(contact);
+  const even = evenRowStyle(socials.length + contactRow.length, 44, 8);
 
   const cardStyle = {
     backgroundColor: theme.surface,
@@ -183,7 +184,7 @@ export function PublicLinkProfile({
 
         {/* 소셜: 누르는 영역 44px(11/21) — 보이는 동그라미 40px·간격(가운데끼리 52px)은 그대로 */}
         {socials.length + contactRow.length > 0 && (
-          <div className="-mb-0.5 mt-3.5 flex flex-wrap justify-center gap-2" data-testid="linkSocials">
+          <div className={`-mb-0.5 mx-auto mt-3.5 flex flex-wrap justify-center gap-2 ${even.className}`} style={even.style} data-testid="linkSocials">
             {socials.map(({ key, meta, url }) => (
               <a
                 key={key}
