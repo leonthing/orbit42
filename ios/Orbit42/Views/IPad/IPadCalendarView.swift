@@ -13,6 +13,8 @@ struct IPadCalendarView: View {
     @State private var toast: String?
     @State private var toastTask: Task<Void, Never>?
     @State private var moveError: String?
+    /// 참석자 있는 구글 일정을 되돌릴 때도 알림이 가므로 확인
+    @State private var pendingUndo: Move?
 
     struct Move: Identifiable {
         let event: CalendarEvent
@@ -103,6 +105,16 @@ struct IPadCalendarView: View {
         } message: { move in
             Text("\(DayTimelineView.dateTimeLabel(move.toStart, move.toEnd))로 바꿔요. 참석자분들께 구글 캘린더 변경 알림을 보내 드려요.")
         }
+        .alert(
+            "되돌릴까요?",
+            isPresented: Binding(get: { pendingUndo != nil }, set: { if !$0 { pendingUndo = nil } }),
+            presenting: pendingUndo
+        ) { move in
+            Button("취소", role: .cancel) {}
+            Button("되돌리기") { revert(move) }
+        } message: { move in
+            Text("\(DayTimelineView.dateTimeLabel(move.fromStart, move.fromEnd))로 되돌려요. 참석자분들께 구글 캘린더 변경 알림이 한 번 더 가요.")
+        }
         .alert("시간을 바꾸지 못했어요", isPresented: Binding(get: { moveError != nil }, set: { if !$0 { moveError = nil } })) {
             Button("확인", role: .cancel) { moveError = nil }
         } message: { Text(moveError ?? "") }
@@ -153,13 +165,27 @@ extension IPadCalendarView {
         }
     }
 
-    /// 마지막 변경부터 하나씩 되돌린다(⌘Z·안내 띠). 참석자 알림은 옮길 때와 같게.
+    /// 마지막 변경부터 하나씩 되돌린다(⌘Z·안내 띠). 참석자 알림이 가는 일정이면 옮길 때처럼 먼저 묻는다.
     private func undo() {
         guard let last = undoStack.popLast() else { return }
-        let current = viewModel.current(last.event)
+        if last.notify { pendingUndo = last } else { revert(last) }
+    }
+
+    /// 서버의 지금 값을 다시 읽어 '옮긴 직후 값' 그대로일 때만 되돌린다 — 그 사이 다른 기기·웹에서 고치거나 지웠으면 덮어쓰지 않는다.
+    private func revert(_ last: Move) {
         Task {
+            var moved = last.event
+            moved.startAt = last.toStart
+            moved.endAt = last.toEnd
+            await viewModel.reloadMonth(around: moved)
+            await viewModel.prefetchMonth(containing: last.toStart)
+            guard let now = viewModel.events(on: last.toStart).first(where: { $0.id == last.event.id }),
+                  now.startAt == last.toStart, now.endAt == last.toEnd else {
+                show("다른 곳에서 바뀌어 되돌릴 수 없어요")
+                return
+            }
             do {
-                try await viewModel.retimeEvent(current, start: last.fromStart, end: last.fromEnd, notifyAttendees: last.notify)
+                try await viewModel.retimeEvent(now, start: last.fromStart, end: last.fromEnd, notifyAttendees: last.notify)
                 show("되돌렸어요")
             } catch let e as APIError {
                 moveError = e.errorDescription
