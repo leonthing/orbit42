@@ -3,7 +3,7 @@ import { LineIcon } from "@/components/LineIcon";
 import { AppStoreAwareLink } from "@/components/AppStoreAwareLink";
 import { FollowButton } from "./FollowButton";
 import type { SocialLinks } from "@/lib/auth";
-import { SOCIAL_ICONS } from "@/components/SocialIcon";
+import { SOCIAL_ICONS, contactIcons } from "@/components/SocialIcon";
 import { resolveLinkTheme } from "@/lib/link-themes";
 import type { CustomLink } from "@/lib/custom-links";
 import { PhotoPostGrid, type GridPost } from "@/components/posts/PhotoPostGrid";
@@ -105,6 +105,8 @@ export function PublicLinkProfile({
     url: string;
   }>;
 
+  const contactRow = contactIcons(contact);
+
   const cardStyle = {
     backgroundColor: theme.surface,
     borderColor: theme.border,
@@ -180,8 +182,8 @@ export function PublicLinkProfile({
         )}
 
         {/* 소셜: 누르는 영역 44px(11/21) — 보이는 동그라미 40px·간격(가운데끼리 52px)은 그대로 */}
-        {socials.length > 0 && (
-          <div className="-mb-0.5 mt-3.5 flex justify-center gap-2">
+        {socials.length + contactRow.length > 0 && (
+          <div className="-mb-0.5 mt-3.5 flex flex-wrap justify-center gap-2" data-testid="linkSocials">
             {socials.map(({ key, meta, url }) => (
               <a
                 key={key}
@@ -194,6 +196,21 @@ export function PublicLinkProfile({
               >
                 <span className="flex h-10 w-10 items-center justify-center rounded-full" style={{ backgroundColor: theme.surface }}>
                   {meta.icon}
+                </span>
+              </a>
+            ))}
+            {contactRow.map((c) => (
+              <a
+                key={c.key}
+                href={c.href}
+                {...(c.external ? { target: "_blank", rel: "noopener noreferrer nofollow" } : {})}
+                aria-label={c.label}
+                title={c.label}
+                data-testid={`contactIcon-${c.key}`}
+                className="flex h-11 w-11 items-center justify-center transition-opacity hover:opacity-70"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-full" style={{ backgroundColor: theme.surface }}>
+                  {c.icon}
                 </span>
               </a>
             ))}

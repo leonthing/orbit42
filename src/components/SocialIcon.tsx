@@ -67,3 +67,28 @@ export function socialIconFor(key: string, url: string): { label: string; icon: 
   } catch {}
   return { label: host, icon: LINK_ICON };
 }
+
+/** 공개한 연락 정보 아이콘(12/17) — 소셜 줄 끝에 같은 모양으로. 주소는 연락 카드에만. */
+const PHONE_ICON = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+    <path d="M5 4h3.2l1.6 4-2 1.3a11 11 0 0 0 5 5l1.3-2 4 1.6V17a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2Z" />
+  </svg>
+);
+const MAIL_ICON = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+    <rect x="3" y="5" width="18" height="14" rx="2.5" />
+    <path d="m4 7 8 6 8-6" />
+  </svg>
+);
+
+export type ContactIcon = { key: "website" | "phone" | "email"; label: string; href: string; icon: React.ReactNode; external: boolean };
+
+/** 서버가 거른 공개 연락 정보 → 아이콘 줄(웹사이트·전화·이메일 순) */
+export function contactIcons(contact: Partial<Record<"website" | "phone" | "email" | "address", string>> | null | undefined): ContactIcon[] {
+  if (!contact) return [];
+  const out: ContactIcon[] = [];
+  if (contact.website) out.push({ key: "website", label: "웹사이트", href: contact.website, icon: LINK_ICON, external: true });
+  if (contact.phone) out.push({ key: "phone", label: "전화", href: `tel:${contact.phone.replace(/[^\d+]/g, "")}`, icon: PHONE_ICON, external: false });
+  if (contact.email) out.push({ key: "email", label: "이메일", href: `mailto:${encodeURIComponent(contact.email).replace(/%40/g, "@")}`, icon: MAIL_ICON, external: false });
+  return out;
+}

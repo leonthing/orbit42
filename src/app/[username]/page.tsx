@@ -2,6 +2,7 @@ import { hiddenFrom, PRIVATE_PROFILE_METADATA } from "@/lib/profile-privacy";
 import { LineIcon } from "@/components/LineIcon";
 import { PrivateProfileScreen } from "@/components/PrivateProfileScreen";
 import { safeSocialLinks } from "@/lib/social-links";
+import { contactIcons } from "@/components/SocialIcon";
 import { socialIconFor } from "@/components/SocialIcon";
 import { toGridPost } from "@/components/posts/PhotoPostGrid";
 import type { Metadata } from "next";
@@ -263,6 +264,8 @@ export default async function PublicProfile({
 
   // 방문자에게는 SNS 바이오에 걸어두기 좋은 링크트리형 화면을 보여준다.
   // (소유자는 아래의 대시보드 화면을 그대로 쓴다)
+  // 주인 화면 소셜 줄 끝의 연락 아이콘 — 손님에게 보이는 것과 같은 판정(공개 켠 칸만)
+  const ownContactIcons = asVisitor ? [] : contactIcons((await visibleContactFor(params.username, params.username))?.contact);
   if (asVisitor) {
     // 연락 정보: 공개를 켠 칸만, 차단 관계면 없음. '손님으로 보기'는 로그인 안 한 손님 기준.
     const contact = (await visibleContactFor(params.username, guestPreview ? null : (session?.username ?? null)))?.contact ?? null;
@@ -438,7 +441,8 @@ export default async function PublicProfile({
 
       {(profile.bio ||
         interests.length > 0 ||
-        Object.values(socialLinks).some(Boolean)) && (
+        Object.values(socialLinks).some(Boolean) ||
+        ownContactIcons.length > 0) && (
         <section className="space-y-3">
           {profile.bio && (
             <p className="max-w-2xl text-sm leading-relaxed text-charcoal-300">
@@ -458,7 +462,7 @@ export default async function PublicProfile({
             </div>
           )}
           {/* iOS 프로필 소셜 줄과 같게: 단색 아이콘, 34px 동그라미(은은한 채움), 누르는 영역 44px(11/21 Leo) */}
-          {Object.values(socialLinks).some(Boolean) && (
+          {(Object.values(socialLinks).some(Boolean) || ownContactIcons.length > 0) && (
             <div className="-ml-[5px] flex flex-wrap items-center" data-testid="profileSocials">
               {Object.entries(socialLinks)
                 .filter(([, v]) => !!v)
@@ -480,6 +484,21 @@ export default async function PublicProfile({
                     </a>
                   );
                 })}
+              {ownContactIcons.map((c) => (
+                <a
+                  key={c.key}
+                  href={c.href}
+                  {...(c.external ? { target: "_blank", rel: "noopener noreferrer nofollow" } : {})}
+                  aria-label={c.label}
+                  title={c.label}
+                  data-testid={`contactIcon-${c.key}`}
+                  className="group flex h-11 w-11 items-center justify-center"
+                >
+                  <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-black/[0.08] text-navy-500 transition-colors group-hover:bg-black/[0.14] dark:bg-white/[0.08] dark:text-navy-300 dark:group-hover:bg-white/[0.14] [&>svg]:h-[18px] [&>svg]:w-[18px]">
+                    {c.icon}
+                  </span>
+                </a>
+              ))}
             </div>
           )}
         </section>
