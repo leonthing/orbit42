@@ -73,7 +73,7 @@ private struct MyProfileContent: View {
     @State private var showingEditProfile = false
     /// 프로필 → 인스타 스토리용 이미지
     @State private var showingStory = false
-    @State private var showingQR = false
+    @State private var showingShare = false
     /// 프로필의 '내 예약 링크' 행 → 예약 탭과 같은 상세(편집) 화면
     @State private var slotsViewModel = SlotsViewModel()
     /// 내 공개 페이지(게스트에게 보이는 링크 페이지)를 앱 안 Safari 로
@@ -95,9 +95,6 @@ private struct MyProfileContent: View {
                     EmailVerifyBanner()
                     header
                     actionButtons
-                    if ContactStore.shared.isOpen(for: username) {
-                        qrButton
-                    }
                     publicPageLink
                     timelineLink
                     // 글·사진 (1.10.0 시험) — 서버 허용 목록 계정에만 보인다
@@ -120,8 +117,8 @@ private struct MyProfileContent: View {
                 EditProfileSheet(user: user)
             }
         }
-        .sheet(isPresented: $showingQR) {
-            ProfileQRView(username: username, name: displayName)
+        .sheet(isPresented: $showingShare) {
+            ProfileShareSheet(username: username, name: displayName, bio: bio, avatarURL: avatarURL)
         }
         .fullScreenCover(isPresented: $showingStory) {
             StoryComposerView(subject: .profile)
@@ -298,33 +295,6 @@ private struct MyProfileContent: View {
 
     // MARK: - 프로필 편집 / 공유
 
-    private var qrButton: some View {
-        Button {
-            showingQR = true
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "qrcode")
-                    .font(.footnote)
-                Text("QR")
-            }
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Theme.primaryText)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
-            .background(Theme.fill(0.08), in: Capsule())
-        }
-        .accessibilityIdentifier("profileQRButton")
-    }
-
-    /// 내 예약 페이지 공유 — URL 만 넘긴다.
-    ///
-    /// 예전엔 안내 문구를 본문에 합쳐 단일 문자열로 공유했는데, 그러면 붙여넣기에
-    /// 한글이 섞여 나와 주소창에 넣으면 404 가 난다. 미리보기 문구는 페이지의
-    /// OG 태그가 담당하므로 링크만 넘기면 충분하다. (타임슬롯 공유도 URL 방식)
-    private var shareURL: URL? {
-        URL(string: "https://orbit42.org/\(username)")
-    }
-
     private var actionButtons: some View {
         HStack(spacing: 10) {
             Button {
@@ -342,31 +312,21 @@ private struct MyProfileContent: View {
                 .background(Theme.fill(0.08), in: Capsule())
             }
 
-            if let shareURL {
-                Menu {
-                    Button {
-                        ShareSheet.shareMyLink(shareURL, username: auth.user?.username)
-                    } label: {
-                        Label("링크 공유", systemImage: "link")
-                    }
-                    Button {
-                        showingStory = true
-                    } label: {
-                        Label("인스타 스토리용 이미지", systemImage: "photo.on.rectangle.angled")
-                    }
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "square.and.arrow.up")
-                            .font(.footnote)
-                        Text("프로필 공유")
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Theme.accentText)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .background(Theme.accentChip, in: Capsule())
+            Button {
+                showingShare = true
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.footnote)
+                    Text("프로필 공유")
                 }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.accentText)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(Theme.accentChip, in: Capsule())
             }
+            .accessibilityIdentifier("profileShareButton")
         }
         .navigationDestination(isPresented: $showGuestPreview) {
             PersonProfileView(username: BrowseFixtures.guestPreviewUsername)
@@ -375,6 +335,10 @@ private struct MyProfileContent: View {
         .sheet(item: $publicPageURL) { item in
             SafariView(url: item.url).ignoresSafeArea()
         }
+    }
+
+    private var shareURL: URL? {
+        URL(string: "https://orbit42.org/\(username)")
     }
 
     /// 게스트가 내 링크를 열었을 때 보는 공개 페이지

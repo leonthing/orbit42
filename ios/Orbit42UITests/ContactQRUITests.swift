@@ -8,6 +8,7 @@ final class ContactQRUITests: XCTestCase {
     private func launch(token: String) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["DEMO_TOKEN"] = token
+        if let p = env["SHARE_CARD_EXPORT"] { app.launchEnvironment["SHARE_CARD_EXPORT"] = p }
         if let base = env["API_BASE"] { app.launchEnvironment["API_BASE"] = base }
         app.launch()
         let tab = app.tabBars.buttons["프로필"]
@@ -24,8 +25,8 @@ final class ContactQRUITests: XCTestCase {
     func test1_AllowedAccount() throws {
         guard let token = env["DEMO_TOKEN"] else { throw XCTSkip("DEMO_TOKEN 필요") }
         let app = launch(token: token)
-        let qr = app.buttons["profileQRButton"]
-        XCTAssertTrue(qr.waitForExistence(timeout: 20), "허용 계정: QR 버튼")
+        let share = app.buttons["profileShareButton"]
+        XCTAssertTrue(share.waitForExistence(timeout: 20), "프로필 공유 버튼")
         shot("11_iOS_프로필")
 
         app.buttons["프로필 편집"].tap()
@@ -59,12 +60,32 @@ final class ContactQRUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 15))
         app.buttons["취소"].tap()
 
-        XCTAssertTrue(qr.waitForExistence(timeout: 10))
-        qr.tap()
-        XCTAssertTrue(app.images["profileQRImage"].waitForExistence(timeout: 10))
+        XCTAssertTrue(share.waitForExistence(timeout: 10))
+        share.tap()
+        let qr = app.buttons["shareOption-qr"]
+        XCTAssertTrue(qr.waitForExistence(timeout: 10), "허용 계정: QR 선택지")
+        sleep(3)
+        shot("iOS_1_시트_첫화면")
+        app.buttons["shareOption-link"].tap()
+        XCTAssertTrue(app.buttons["shareCopy"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["shareSystem"].exists)
         sleep(1)
-        shot("13_iOS_QR")
-        app.buttons["이미지 저장"].tap()
+        shot("iOS_2_링크공유")
+        app.buttons["shareSystem"].tap()
+        XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 10), "링크 → 시스템 공유")
+        let close = app.buttons["header.closeButton"].firstMatch
+        if close.waitForExistence(timeout: 3) { close.tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap() }
+        sleep(2)
+        app.buttons["shareOption-story"].tap()
+        XCTAssertTrue(app.navigationBars["스토리 이미지"].waitForExistence(timeout: 10), "인스타 → 기존 스토리 작성기")
+        sleep(4)
+        shot("iOS_3_인스타스토리")
+        app.navigationBars["스토리 이미지"].buttons["닫기"].tap()
+        sleep(1)
+        qr.tap()
+        sleep(2)
+        shot("iOS_4_QR")
+        app.buttons["shareSaveImage"].tap()
         XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 10), "공유 시트")
     }
 
@@ -73,7 +94,14 @@ final class ContactQRUITests: XCTestCase {
         let app = launch(token: token)
         XCTAssertTrue(app.buttons["프로필 편집"].waitForExistence(timeout: 20))
         sleep(4)
-        XCTAssertFalse(app.buttons["profileQRButton"].exists, "목록 밖: QR 없음")
+        app.buttons["profileShareButton"].tap()
+        XCTAssertTrue(app.buttons["shareOption-link"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["shareOption-story"].exists, "꺼진 계정: 인스타 그대로")
+        XCTAssertFalse(app.buttons["shareOption-qr"].exists, "꺼진 계정: QR 없음")
+        sleep(3)
+        shot("iOS_5_QR꺼진계정")
+        app.buttons["닫기"].tap()
+        sleep(1)
         app.buttons["프로필 편집"].tap()
         for _ in 0..<4 { app.swipeUp() }
         XCTAssertFalse(app.descendants(matching: .any)["contactInfoRow"].exists, "목록 밖: 연락 정보 줄 없음")
