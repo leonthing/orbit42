@@ -97,6 +97,88 @@ struct StoryCard: View {
     private var accent: Color { template.isLight ? Color(hex: 0x6366F1) : .white }
 
     var body: some View {
+        if isProfile { profileBody } else { slotBody }
+    }
+
+    /// 내 프로필 스토리 — '프로필 공유' 카드와 같은 모양(사진·이름·아이디·소개, 가운데 QR, 주소, 로고). 12/17 Leo
+    private var profileBody: some View {
+        let bio: String? = { if case .profile(let b, _, _, _) = content { return b } else { return nil } }()
+        let chipFill = template.isLight ? Color(hex: 0x18181B).opacity(0.07) : Color.white.opacity(0.14)
+        return ZStack {
+            background
+            VStack(spacing: 0) {
+                Group {
+                    if let avatar {
+                        Image(uiImage: avatar).resizable().scaledToFill()
+                    } else {
+                        ZStack {
+                            chipFill
+                            Text(String((displayName.isEmpty ? username : displayName).prefix(1)).uppercased())
+                                .font(.system(size: 106, weight: .heavy))
+                        }
+                    }
+                }
+                .frame(width: 240, height: 240)
+                .clipShape(Circle())
+                .overlay(Circle().strokeBorder(template.isLight ? Color(hex: 0x18181B).opacity(0.12) : Color.white.opacity(0.55), lineWidth: 6))
+
+                Text(displayName.isEmpty ? username : displayName)
+                    .font(.system(size: 84, weight: .heavy))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.55)
+                    .padding(.top, 34)
+                Text("@\(username)")
+                    .font(.system(size: 38))
+                    .foregroundStyle(sub)
+                    .lineLimit(1)
+                    .padding(.top, 8)
+                if let bio, !bio.isEmpty {
+                    Text(bio)
+                        .font(.system(size: 36, weight: .semibold))
+                        .foregroundStyle(sub)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .padding(.top, 20)
+                }
+                Spacer(minLength: 48)
+                if let qr = StoryQR.image(for: content.url) {
+                    Image(uiImage: qr)
+                        .interpolation(.none)
+                        .resizable()
+                        .frame(width: 460, height: 460)
+                        .padding(40)
+                        .background(Color.white, in: RoundedRectangle(cornerRadius: 52, style: .continuous))
+                        .shadow(color: .black.opacity(0.18), radius: 20, y: 8)
+                }
+                Text(Self.shortURL(content.url))
+                    .font(.system(size: 34, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(.horizontal, 38)
+                    .padding(.vertical, 14)
+                    .background(chipFill, in: Capsule())
+                    .padding(.top, 40)
+                HStack(spacing: 14) {
+                    ZStack {
+                        Circle().strokeBorder(fg, lineWidth: 6).frame(width: 40, height: 40)
+                        Circle().fill(fg).frame(width: 12, height: 12)
+                    }
+                    Text("orbit42").font(.system(size: 38, weight: .heavy))
+                }
+                .padding(.top, 26)
+            }
+            .foregroundStyle(fg)
+            .padding(.horizontal, 90)
+            .padding(.top, 250)
+            .padding(.bottom, 360)
+            .frame(width: Self.size.width, height: Self.size.height)
+        }
+        .frame(width: Self.size.width, height: Self.size.height)
+        .clipped()
+    }
+
+    private var slotBody: some View {
         ZStack(alignment: .topLeading) {
             background
 
