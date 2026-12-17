@@ -70,6 +70,7 @@ struct EditProfileSheet: View {
                 nameSection
                 bioSection
                 birthDateSection
+                contactSection
                 socialLinksSection
                 interestsSection
 
@@ -314,6 +315,26 @@ struct EditProfileSheet: View {
                 .foregroundStyle(Theme.secondaryText)
         }
         .listRowBackground(Theme.surface)
+    }
+
+    // MARK: - 연락 정보 (서버 허용 계정만 — 404면 줄 자체가 없다)
+
+    @ViewBuilder
+    private var contactSection: some View {
+        if let info = ContactStore.shared.info, ContactStore.shared.isOpen(for: user.username) {
+            Section {
+                NavigationLink {
+                    ContactInfoView(initial: info)
+                } label: {
+                    Text("연락 정보")
+                        .foregroundStyle(Theme.primaryText)
+                }
+                .accessibilityIdentifier("contactInfoRow")
+            } footer: {
+                Text("웹사이트·전화번호·이메일·주소. 저장은 그 화면에서 따로 해요.")
+            }
+            .listRowBackground(Theme.surface)
+        }
     }
 
     // MARK: - 소셜 링크

@@ -73,6 +73,7 @@ private struct MyProfileContent: View {
     @State private var showingEditProfile = false
     /// 프로필 → 인스타 스토리용 이미지
     @State private var showingStory = false
+    @State private var showingQR = false
     /// 프로필의 '내 예약 링크' 행 → 예약 탭과 같은 상세(편집) 화면
     @State private var slotsViewModel = SlotsViewModel()
     /// 내 공개 페이지(게스트에게 보이는 링크 페이지)를 앱 안 Safari 로
@@ -94,6 +95,9 @@ private struct MyProfileContent: View {
                     EmailVerifyBanner()
                     header
                     actionButtons
+                    if ContactStore.shared.isOpen(for: username) {
+                        qrButton
+                    }
                     publicPageLink
                     timelineLink
                     // 글·사진 (1.10.0 시험) — 서버 허용 목록 계정에만 보인다
@@ -116,11 +120,15 @@ private struct MyProfileContent: View {
                 EditProfileSheet(user: user)
             }
         }
+        .sheet(isPresented: $showingQR) {
+            ProfileQRView(username: username, name: displayName)
+        }
         .fullScreenCover(isPresented: $showingStory) {
             StoryComposerView(subject: .profile)
         }
         .task {
             await PostsStore.shared.refresh()
+            await ContactStore.shared.refresh(for: username)
             await viewModel.load()
             #if DEBUG
             // 스크린샷용: DEMO_STORY_PROFILE=1 이면 프로필 스토리 작성기를 연다.
@@ -289,6 +297,24 @@ private struct MyProfileContent: View {
     }
 
     // MARK: - 프로필 편집 / 공유
+
+    private var qrButton: some View {
+        Button {
+            showingQR = true
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "qrcode")
+                    .font(.footnote)
+                Text("QR")
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Theme.primaryText)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .background(Theme.fill(0.08), in: Capsule())
+        }
+        .accessibilityIdentifier("profileQRButton")
+    }
 
     /// 내 예약 페이지 공유 — URL 만 넘긴다.
     ///
