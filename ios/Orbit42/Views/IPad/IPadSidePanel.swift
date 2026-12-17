@@ -10,6 +10,9 @@ struct IPadSidePanel: View {
     @State private var todos: [TodoItem] = []
     @State private var todosLoaded = false
     @State private var answersExpanded = true
+    @State private var newTodo = ""
+    @State private var addingTodo = false
+    @FocusState private var todoFocused: Bool
 
     private var calendar: Calendar { CalendarViewModel.calendar }
 
@@ -176,8 +179,17 @@ struct IPadSidePanel: View {
             HStack {
                 Text("오늘 할 일").font(.headline).foregroundStyle(Theme.primaryText)
                 Spacer()
-                Button { content = .add(nil) } label: { Label("새 일정", systemImage: "plus") }
+                Button { addingTodo = true; todoFocused = true } label: { Label("할 일", systemImage: "plus") }
                     .font(.subheadline.weight(.semibold))
+                    .accessibilityIdentifier("ipad.addTodo")
+            }
+            if addingTodo {
+                TextField("할 일 적고 return", text: $newTodo)
+                    .focused($todoFocused)
+                    .submitLabel(.done)
+                    .padding(10)
+                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 10))
+                    .onSubmit { addTodo() }
             }
             if !todosLoaded {
                 ProgressView().frame(maxWidth: .infinity)
@@ -204,7 +216,7 @@ struct IPadSidePanel: View {
                     .accessibilityIdentifier("ipad.todo")
                 }
             }
-            Text("일정을 누르면 여기에 상세가 열려요. 시간표의 빈 칸을 누르면 그 시각으로 새 일정을 만들어요.")
+            Text("일정을 누르면 여기에 상세가 열려요. 시간표의 빈 칸이나 위의 +를 누르면 새 일정을 만들어요.")
                 .font(.caption).foregroundStyle(Theme.secondaryText).padding(.top, 12)
         }
     }
@@ -215,6 +227,18 @@ struct IPadSidePanel: View {
             todos = r.todos
         }
         todosLoaded = true
+    }
+
+    private func addTodo() {
+        let title = newTodo.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty else { addingTodo = false; return }
+        newTodo = ""
+        Task {
+            if let made = try? await TodoAPI.create([title], due: calendar.startOfDay(for: Date()), sourceKey: nil) {
+                todos.append(contentsOf: made)
+            }
+            todoFocused = true
+        }
     }
 
     private func toggle(_ t: TodoItem) {

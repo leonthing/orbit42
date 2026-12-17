@@ -84,7 +84,8 @@ struct WeekGridView: View {
     let onAdd: (Date?) -> Void
     let onMonthMode: () -> Void
 
-    private let hourHeight: CGFloat = 52
+    /// 한 화면에 약 12시간(오전 8시~오후 8시)이 보이게 — 시간표 칸 높이에서 정한다
+    @State private var hourHeight: CGFloat = 52
     private let gutter: CGFloat = 52
     private var calendar: Calendar { CalendarViewModel.calendar }
 
@@ -143,13 +144,15 @@ struct WeekGridView: View {
         .accessibilityIdentifier("ipad.weekGrid")
     }
 
+    /// '12월 13–19일' · 달이 바뀌면 '12월 28일 – 1월 3일' · 해가 바뀌는 주만 연도
     private var title: String {
         guard let a = days.first, let b = days.last else { return "캘린더" }
-        let f = DateFormatter(); f.locale = Locale(identifier: "ko_KR"); f.timeZone = calendar.timeZone
-        f.dateFormat = "yyyy년 M월 d일"
-        let g = DateFormatter(); g.locale = f.locale; g.timeZone = f.timeZone
-        g.dateFormat = calendar.isDate(a, equalTo: b, toGranularity: .month) ? "d일" : "M월 d일"
-        return "\(f.string(from: a)) – \(g.string(from: b))"
+        let ya = calendar.component(.year, from: a), yb = calendar.component(.year, from: b)
+        let ma = calendar.component(.month, from: a), mb = calendar.component(.month, from: b)
+        let da = calendar.component(.day, from: a), db = calendar.component(.day, from: b)
+        if ya != yb { return "\(ya)년 \(ma)월 \(da)일 – \(yb)년 \(mb)월 \(db)일" }
+        if ma != mb { return "\(ma)월 \(da)일 – \(mb)월 \(db)일" }
+        return "\(ma)월 \(da)–\(db)일"
     }
 
     private func shift(_ days: Int) {
@@ -169,10 +172,11 @@ struct WeekGridView: View {
         if let e = upcoming.first {
             let ongoing = e.startAt <= now
             let minutes = Int((ongoing ? e.endAt : e.startAt).timeIntervalSince(now) / 60)
+            let when = Self.whenText(e.startAt, now: now, minutes: minutes, calendar: calendar)
             Button { onOpen(e) } label: {
                 HStack(spacing: 8) {
                     Image(systemName: ongoing ? "dot.radiowaves.left.and.right" : "clock")
-                    Text(ongoing ? "지금 · \(e.title)" : "다음 일정까지 \(Self.duration(minutes)) · \(e.title)")
+                    Text(ongoing ? "지금 · \(e.title)" : "다음 일정 \(when) · \(e.title)")
                         .lineLimit(1)
                     if ongoing { Text("\(Self.duration(minutes)) 남음").foregroundStyle(Theme.secondaryText) }
                     Spacer()
@@ -186,6 +190,17 @@ struct WeekGridView: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("ipad.nextUp")
         }
+    }
+
+    /// 2시간 안이면 'n분 뒤', 오늘이면 '오후 3:00', 내일이면 '내일 오전 10:00', 그 뒤면 '12월 19일 (토) 오후 3:00'
+    static func whenText(_ start: Date, now: Date, minutes: Int, calendar: Calendar) -> String {
+        if minutes < 120 { return minutes < 1 ? "곧" : "\(minutes)분 뒤" }
+        let f = DateFormatter(); f.locale = Locale(identifier: "ko_KR"); f.timeZone = calendar.timeZone
+        f.dateFormat = "a h:mm"
+        if calendar.isDate(start, inSameDayAs: now) { return f.string(from: start) }
+        if let t = calendar.date(byAdding: .day, value: 1, to: now), calendar.isDate(start, inSameDayAs: t) { return "내일 \(f.string(from: start))" }
+        f.dateFormat = "M월 d일 (E) a h:mm"
+        return f.string(from: start)
     }
 
     static func duration(_ m: Int) -> String {
@@ -279,12 +294,23 @@ struct WeekGridView: View {
                 .frame(height: hourHeight * 24)
                 .padding(.bottom, 12)
             }
+            .background(GeometryReader { g in
+                Color.clear
+                    .onAppear { hourHeight = max(34, (g.size.height - 12) / 12) }
+                    .onChange(of: g.size.height) { _, h in hourHeight = max(34, (h - 12) / 12) }
+            })
             .task(id: days.first) {
-                // 그려진 뒤에 — 지금 1시간 전부터(이번 주가 아니면 오전 8시부터)
-                try? await Task.sleep(nanoseconds: 200_000_000)
-                let thisWeek = days.contains { calendar.isDate($0, inSameDayAs: now) }
-                let h = thisWeek ? min(max(calendar.component(.hour, from: now) - 1, 0), 15) : 8
-                proxy.scrollTo("h\(h)", anchor: .top)
+                // 그려진 뒤에 — 이번 주면 '오늘 첫 일정'과 '지금-2시간' 중 이른 쪽, 아니면 그 주 첫 일정(없으면 오전 8시)
+                try? await Task.sleep(nanoseconds: 250_000_000)
+                let timed: (Date) -> [CalendarEvent] = { viewModel.events(on: $0).filter { !$0.allDay } }
+                var h: Int
+                if days.contains(where: { calendar.isDate($0, inSameDayAs: now) }) {
+                    h = max(calendar.component(.hour, from: now) - 2, 0)
+                    if let first = timed(now).first { h = min(h, calendar.component(.hour, from: first.startAt)) }
+                } else {
+                    h = days.flatMap(timed).map { calendar.component(.hour, from: $0.startAt) }.min() ?? 8
+                }
+                proxy.scrollTo("h\(min(h, 12))", anchor: .top)
             }
         }
     }
@@ -352,8 +378,8 @@ struct WeekGridView: View {
                 Text(e.title)
                     .font(.caption.weight(.semibold))
                     .strikethrough(e.completed)
-                    .lineLimit(2)
-                Text(Self.timeRange(e, calendar: calendar))
+                    .lineLimit(3)
+                Text(Self.shortTime(e.startAt, calendar: calendar))
                     .font(.caption2)
                     .lineLimit(1)
                     .opacity(0.85)
@@ -368,6 +394,11 @@ struct WeekGridView: View {
         .buttonStyle(.plain)
         .accessibilityLabel("\(e.title), \(Self.timeRange(e, calendar: calendar))")
         .accessibilityIdentifier("ipad.event")
+    }
+
+    static func shortTime(_ d: Date, calendar: Calendar) -> String {
+        let f = DateFormatter(); f.locale = Locale(identifier: "ko_KR"); f.timeZone = calendar.timeZone; f.dateFormat = "h:mm"
+        return f.string(from: d)
     }
 
     static func timeRange(_ e: CalendarEvent, calendar: Calendar) -> String {
