@@ -72,7 +72,7 @@ struct ContactInfoView: View {
                         .accessibilityIdentifier("contactError")
                 }
             } footer: {
-                Text("'프로필에 공개'를 켠 칸만 내 공개 프로필에 보이고, 링크를 아는 누구나 볼 수 있어요. 로그인 이메일과는 별개예요.")
+                Text("'프로필에 공개'를 켠 칸만 내 공개 프로필에 보이고, 로그아웃한 사람 누구나 볼 수 있어요(차단한 사람 포함). 로그인 이메일과는 별개예요.")
                     .foregroundStyle(Theme.secondaryText)
             }
             .listRowBackground(Theme.surface)
@@ -108,7 +108,7 @@ struct ContactInfoView: View {
             }
         )
         let show = Binding(get: { draft[keyPath: path].show }, set: { draft[keyPath: path].show = $0 })
-        return Section(label) {
+        return Section {
             TextField(placeholder, text: value)
                 .keyboardType(keyboard)
                 .textInputAutocapitalization(.never)
@@ -119,6 +119,14 @@ struct ContactInfoView: View {
                 .tint(Theme.accent)
                 .disabled(value.wrappedValue.trimmingCharacters(in: .whitespaces).isEmpty)
                 .accessibilityIdentifier("contact.\(id).show")
+        } header: {
+            Text(label)
+        } footer: {
+            if show.wrappedValue {
+                Text("로그아웃한 사람 누구나 볼 수 있어요(차단한 사람 포함)")
+                    .foregroundStyle(Theme.secondaryText)
+                    .accessibilityIdentifier("contact.\(id).notice")
+            }
         }
         .listRowBackground(Theme.surface)
     }
