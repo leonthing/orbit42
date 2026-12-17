@@ -16,8 +16,67 @@ struct AccountView: View {
     @State private var appleLinkMessage: String?
     private let appleLinker = AppleLinkCoordinator()
 
+    /// 생년월일 — 남에게 안 보이고 Life Calendar 에 쓰인다(12/17 프로필 편집에서 옮김)
+    @State private var hasBirth = false
+    @State private var birth = Calendar.current.date(from: DateComponents(year: 1990, month: 1, day: 1)) ?? Date()
+    @State private var birthLoaded = false
+    @State private var birthSaving = false
+    @State private var birthMessage: String?
+
+    private static let birthFormatter: DateFormatter = {
+        let f = DateFormatter(); f.calendar = Calendar(identifier: .gregorian); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; return f
+    }()
+
+    private var birthChanged: Bool {
+        let now = hasBirth ? Self.birthFormatter.string(from: birth) : nil
+        return now != auth.user?.birthDate
+    }
+
+    private func saveBirth() {
+        var request = UpdateProfileRequest()
+        request.birthDate = hasBirth ? .value(Self.birthFormatter.string(from: birth)) : .null
+        birthSaving = true
+        Task {
+            defer { birthSaving = false }
+            do {
+                let response: MeResponse = try await APIClient.shared.patch("/api/v1/me", body: request)
+                auth.updateUser(response.user)
+                birthMessage = "저장했어요"
+            } catch let e as APIError {
+                birthMessage = e.errorDescription
+            } catch {
+                birthMessage = "저장하지 못했어요."
+            }
+        }
+    }
+
+    private var birthSection: some View {
+        Section {
+            Toggle("생년월일 등록", isOn: $hasBirth).tint(Theme.accent)
+            if hasBirth {
+                DatePicker("생년월일", selection: $birth, displayedComponents: .date).tint(Theme.accent)
+            }
+            if birthChanged {
+                Button(birthSaving ? "저장 중…" : "생년월일 저장") { saveBirth() }
+                    .disabled(birthSaving)
+                    .accessibilityIdentifier("account.saveBirth")
+            }
+        } header: {
+            Text("생년월일")
+        } footer: {
+            Text(birthMessage ?? "남에게 보이지 않고 Life Calendar 에 쓰여요.")
+        }
+        .listRowBackground(Theme.surface)
+        .onAppear {
+            guard !birthLoaded else { return }
+            birthLoaded = true
+            if let raw = auth.user?.birthDate, let d = Self.birthFormatter.date(from: raw) { hasBirth = true; birth = d }
+        }
+    }
+
     var body: some View {
         List {
+            birthSection
             Section {
                 Button {
                     showingChangePassword = true

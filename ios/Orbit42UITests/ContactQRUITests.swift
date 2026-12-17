@@ -29,25 +29,27 @@ final class ContactQRUITests: XCTestCase {
         XCTAssertTrue(share.waitForExistence(timeout: 20), "프로필 공유 버튼")
         shot("11_iOS_프로필")
 
+        // 12/17: 연락 정보는 프로필 편집 안에서 바로(저장 하나)
         app.buttons["프로필 편집"].tap()
-        let row = app.descendants(matching: .any)["contactInfoRow"].firstMatch
-        for _ in 0..<6 where !(row.exists && row.isHittable) { app.swipeUp() }
-        row.tap()
-
         let phone = app.textFields["contact.phone"]
+        for _ in 0..<8 where !(phone.exists && phone.isHittable) { app.swipeUp() }
         XCTAssertTrue(phone.waitForExistence(timeout: 10))
         phone.tap()
         phone.typeText("010-7777-1234")
+        app.buttons["keyboardDone"].tap()   // 숫자 키패드 내리기(스위치를 가린다)
+        sleep(1)
         let sw = app.switches["contact.phone.show"]
         XCTAssertEqual(sw.value as? String, "0", "스위치 기본 꺼짐")
         sw.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
         XCTAssertEqual(sw.value as? String, "1")
         shot("12_iOS_연락정보_편집")
-        app.buttons["contactSave"].tap()
+        app.navigationBars["프로필 편집"].buttons["저장"].tap()
 
-        // 저장 뒤 편집 시트로 돌아오고, 다시 열면 값이 그대로
-        XCTAssertTrue(row.waitForExistence(timeout: 15))
-        row.tap()
+        // 저장하면 시트가 닫히고, 다시 열면 값이 그대로
+        XCTAssertTrue(share.waitForExistence(timeout: 15))
+        sleep(1)
+        app.buttons["프로필 편집"].tap()
+        for _ in 0..<8 where !(phone.exists && phone.isHittable) { app.swipeUp() }
         XCTAssertTrue(phone.waitForExistence(timeout: 10))
         XCTAssertEqual(phone.value as? String, "010-7777-1234")
         XCTAssertEqual(app.switches["contact.phone.show"].value as? String, "1")
@@ -55,10 +57,9 @@ final class ContactQRUITests: XCTestCase {
         // 비우기 → 공개도 꺼짐
         phone.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
         phone.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 20))
+        app.buttons["keyboardDone"].tap()
         XCTAssertEqual(app.switches["contact.phone.show"].value as? String, "0")
-        app.buttons["contactSave"].tap()
-        XCTAssertTrue(row.waitForExistence(timeout: 15))
-        app.buttons["취소"].tap()
+        app.navigationBars["프로필 편집"].buttons["저장"].tap()
 
         XCTAssertTrue(share.waitForExistence(timeout: 10))
         share.tap()
@@ -103,7 +104,9 @@ final class ContactQRUITests: XCTestCase {
         app.buttons["닫기"].tap()
         sleep(1)
         app.buttons["프로필 편집"].tap()
-        for _ in 0..<4 { app.swipeUp() }
-        XCTAssertFalse(app.descendants(matching: .any)["contactInfoRow"].exists, "목록 밖: 연락 정보 줄 없음")
+        for _ in 0..<6 { app.swipeUp() }
+        XCTAssertFalse(app.textFields["contact.phone"].exists, "목록 밖: 연락 정보 칸 없음")
+        XCTAssertTrue(app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "공개 링크 테마")).firstMatch.exists, "공개 페이지 꾸미기는 모두에게")
+        shot("iOS_정리_프로필편집_아래")
     }
 }

@@ -16,6 +16,8 @@ struct EditProfileSheet: View {
     @State private var bio: String
     @State private var hasBirthDate: Bool
     @State private var birthDate: Date
+    /// 연락 정보 고치는 중인 값 — 허용 계정만(nil 이면 칸 없음)
+    @State private var contactDraft: ContactInfo? = ContactStore.shared.info
     @State private var socialLinks: [String: String]
     @State private var interests: [String]
     @State private var newInterest = ""
@@ -65,14 +67,15 @@ struct EditProfileSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                // 12/17 정리: 남에게 보이는 내 것만 — 생년월일은 설정 › 계정으로
                 avatarSection
                 shareHeaderSection
                 nameSection
                 bioSection
-                birthDateSection
-                contactSection
-                socialLinksSection
                 interestsSection
+                socialLinksSection
+                contactSection
+                pageStyleSection
 
                 if let errorMessage {
                     Section {
@@ -84,10 +87,17 @@ struct EditProfileSheet: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            .scrollDismissesKeyboard(.interactively)
             .background(Theme.background)
             .navigationTitle("프로필 편집")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                // 전화번호 키패드에는 return 이 없다 — 키보드 위 '완료'로 내린다
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("완료") { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }
+                        .accessibilityIdentifier("keyboardDone")
+                }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("취소") { dismiss() }
                         .disabled(isSaving)
@@ -317,24 +327,70 @@ struct EditProfileSheet: View {
         .listRowBackground(Theme.surface)
     }
 
-    // MARK: - 연락 정보 (서버 허용 계정만 — 404면 줄 자체가 없다)
+    // MARK: - 연락 정보 (서버 허용 계정만 — 404면 칸 자체가 없다). 12/17: 하위 화면 대신 여기서, 저장도 같이
 
     @ViewBuilder
     private var contactSection: some View {
-        if let info = ContactStore.shared.info, ContactStore.shared.isOpen(for: user.username) {
-            Section {
-                NavigationLink {
-                    ContactInfoView(initial: info)
-                } label: {
-                    Text("연락 정보")
-                        .foregroundStyle(Theme.primaryText)
-                }
-                .accessibilityIdentifier("contactInfoRow")
-            } footer: {
-                Text("웹사이트·전화번호·이메일·주소. 저장은 그 화면에서 따로 해요.")
-            }
-            .listRowBackground(Theme.surface)
+        if contactDraft != nil, ContactStore.shared.isOpen(for: user.username) {
+            contactRow("웹사이트", "https://example.com", \.website, keyboard: .URL, id: "website")
+            contactRow("전화번호", "010-0000-0000", \.phone, keyboard: .phonePad, id: "phone")
+            contactRow("이메일", "hello@example.com", \.email, keyboard: .emailAddress, id: "email")
+            contactRow("주소", "서울시 …", \.address, keyboard: .default, id: "address")
         }
+    }
+
+    private func contactRow(_ label: String, _ placeholder: String, _ path: WritableKeyPath<ContactInfo, ContactField>, keyboard: UIKeyboardType, id: String) -> some View {
+        let value = Binding(
+            get: { contactDraft?[keyPath: path].value ?? "" },
+            set: { new in
+                contactDraft?[keyPath: path].value = new
+                if new.trimmingCharacters(in: .whitespaces).isEmpty { contactDraft?[keyPath: path].show = false }
+            }
+        )
+        let show = Binding(get: { contactDraft?[keyPath: path].show ?? false }, set: { contactDraft?[keyPath: path].show = $0 })
+        return Section {
+            TextField(placeholder, text: value)
+                .keyboardType(keyboard)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .foregroundStyle(Theme.primaryText)
+                .accessibilityIdentifier("contact.\(id)")
+            Toggle("프로필에 공개", isOn: show)
+                .tint(Theme.accent)
+                .disabled(value.wrappedValue.trimmingCharacters(in: .whitespaces).isEmpty)
+                .accessibilityIdentifier("contact.\(id).show")
+        } header: {
+            Text(id == "website" ? "연락 정보 · \(label)" : label)
+        } footer: {
+            if show.wrappedValue {
+                Text("로그아웃한 사람 누구나 볼 수 있어요(차단한 사람 포함)")
+                    .foregroundStyle(Theme.secondaryText)
+            }
+        }
+        .listRowBackground(Theme.surface)
+    }
+
+    // MARK: - 공개 페이지 꾸미기 (12/17 설정에서 옮김)
+
+    private var pageStyleSection: some View {
+        Section {
+            NavigationLink {
+                LinkThemeView()
+            } label: {
+                Label("공개 링크 테마", systemImage: "paintpalette").foregroundStyle(Theme.primaryText)
+            }
+            NavigationLink {
+                CustomLinksView()
+            } label: {
+                Label("링크 페이지 버튼", systemImage: "link").foregroundStyle(Theme.primaryText)
+            }
+        } header: {
+            Text("공개 페이지 꾸미기")
+        } footer: {
+            Text("링크를 받은 사람이 보는 내 공개 페이지의 색과 버튼이에요. 고르거나 저장하면 바로 반영돼요.")
+                .foregroundStyle(Theme.secondaryText)
+        }
+        .listRowBackground(Theme.surface)
     }
 
     // MARK: - 소셜 링크
@@ -358,7 +414,7 @@ struct EditProfileSheet: View {
         } header: {
             Text("소셜 링크")
         } footer: {
-            Text("프로필에 표시되는 링크예요. 블로그 글 자동 공유(X·페이스북 등) 연결은 웹 설정에서 할 수 있어요.")
+            Text("프로필에 아이콘으로 보이는 링크예요.")
                 .foregroundStyle(Theme.secondaryText)
         }
         .listRowBackground(Theme.surface)
@@ -514,13 +570,6 @@ struct EditProfileSheet: View {
             request.bio = trimmedBio
         }
 
-        let newBirthDate: String? = hasBirthDate
-            ? Self.birthDateFormatter.string(from: birthDate)
-            : nil
-        if newBirthDate != user.birthDate {
-            request.birthDate = newBirthDate.map { .value($0) } ?? .null
-        }
-
         var cleanedLinks: [String: String] = [:]
         for kind in SocialLinkKind.allCases {
             let value = (socialLinks[kind.rawValue] ?? "")
@@ -537,7 +586,8 @@ struct EditProfileSheet: View {
             request.interests = interests
         }
 
-        guard !request.isEmpty else {
+        let contactChanged = contactDraft != nil && contactDraft != ContactStore.shared.info
+        guard !request.isEmpty || contactChanged else {
             dismiss()
             return
         }
@@ -545,15 +595,23 @@ struct EditProfileSheet: View {
         isSaving = true
         Task {
             defer { isSaving = false }
+            var profileSaved = false
             do {
-                let response: MeResponse = try await APIClient.shared.patch(
-                    "/api/v1/me",
-                    body: request
-                )
-                auth.updateUser(response.user)
+                if !request.isEmpty {
+                    let response: MeResponse = try await APIClient.shared.patch(
+                        "/api/v1/me",
+                        body: request
+                    )
+                    auth.updateUser(response.user)
+                    profileSaved = true
+                }
+                if contactChanged, let draft = contactDraft {
+                    try await ContactStore.shared.save(draft)
+                }
                 dismiss()
             } catch let apiError as APIError {
-                errorMessage = apiError.errorDescription
+                let reason = apiError.errorDescription ?? "잠시 후 다시 시도해 주세요."
+                errorMessage = profileSaved ? "연락 정보만 저장하지 못했어요. 나머지는 저장됐어요. \(reason)" : reason
             } catch {
                 errorMessage = "프로필을 저장하지 못했어요. 잠시 후 다시 시도해 주세요."
             }

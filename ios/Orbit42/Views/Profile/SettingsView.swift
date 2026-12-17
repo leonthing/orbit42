@@ -8,6 +8,7 @@ struct SettingsView: View {
 
     @State private var showingLogoutConfirm = false
     @State private var showingFeedback = false
+    @State private var showingEditProfile = false
     @State private var cardsStore = CardsStore.shared
 
     // 프로필 비공개 토글 상태 — auth.user 값으로 최초 1회 동기화 후 로컬로 관리,
@@ -19,10 +20,12 @@ struct SettingsView: View {
 
     var body: some View {
         List {
+            profileEditSection
             accountSection
             calendarSection
             bookingSection
             notificationSection
+            connectSection
             supportSection
             logoutSection
         }
@@ -104,7 +107,7 @@ struct SettingsView: View {
     }
 
     private var calendarSection: some View {
-        Section("캘린더·연결") {
+        Section("캘린더") {
             NavigationLink {
                 CalendarSettingsView()
             } label: {
@@ -119,15 +122,6 @@ struct SettingsView: View {
             }
             .accessibilityIdentifier("settings.google")
 
-            // 명함 → 구글 연락처(1차, 허용 계정만) — 서버가 허용하지 않으면(404·오류) 보이지 않는다
-            if cardsStore.available == true {
-                NavigationLink {
-                    CardsHomeView()
-                } label: {
-                    menuRow(icon: "person.text.rectangle", title: "명함 → Google 연락처")
-                }
-                .accessibilityIdentifier("settings.cards")
-            }
 
             NavigationLink {
                 PeopleImportSettingsView()
@@ -141,13 +135,20 @@ struct SettingsView: View {
             } label: {
                 menuRow(icon: "figure.walk", title: "이동시간 버퍼")
             }
+            // 12/17: 리포트 › 자산 설정에만 있던 근무시간을 설정에도(리포트에서도 그대로 열림)
+            NavigationLink {
+                WorkHoursView()
+            } label: {
+                menuRow(icon: "clock", title: "근무시간")
+            }
+            .accessibilityIdentifier("settings.workHours")
             .accessibilityIdentifier("settings.buffers")
         }
         .listRowBackground(Theme.surface)
     }
 
     private var bookingSection: some View {
-        Section("예약 링크") {
+        Section("예약 받기") {
             NavigationLink {
                 PaymentInstructionsView()
             } label: {
@@ -162,19 +163,6 @@ struct SettingsView: View {
             }
             .accessibilityIdentifier("settings.services")
 
-            NavigationLink {
-                LinkThemeView()
-            } label: {
-                menuRow(icon: "paintpalette", title: "공개 링크 테마")
-            }
-            .accessibilityIdentifier("settings.linkTheme")
-
-            NavigationLink {
-                CustomLinksView()
-            } label: {
-                menuRow(icon: "link", title: "링크 페이지 버튼")
-            }
-            .accessibilityIdentifier("settings.customLinks")
         }
         .listRowBackground(Theme.surface)
     }
@@ -201,15 +189,45 @@ struct SettingsView: View {
         .listRowBackground(Theme.surface)
     }
 
-    private var supportSection: some View {
-        Section("정보·지원") {
+    /// 12/17 정리: 남에게 보이는 것(사진·소개·소셜 링크·연락 정보·공개 링크 테마·링크 페이지 버튼)은 프로필 편집에서
+    private var profileEditSection: some View {
+        Section {
+            Button { showingEditProfile = true } label: {
+                menuRow(icon: "person.text.rectangle", title: "프로필 편집")
+            }
+            .accessibilityIdentifier("settings.editProfile")
+        } footer: {
+            Text("사진·소개·소셜 링크·연락 정보·공개 링크 테마·링크 페이지 버튼은 프로필 편집에서 바꿔요.")
+        }
+        .listRowBackground(Theme.surface)
+        .sheet(isPresented: $showingEditProfile) {
+            if let user = auth.user { EditProfileSheet(user: user) }
+        }
+    }
+
+    private var connectSection: some View {
+        Section("연결") {
+            // 명함 → 구글 연락처(1차, 허용 계정만) — 서버가 허용하지 않으면(404·오류) 보이지 않는다
+            if cardsStore.available == true {
+                NavigationLink {
+                    CardsHomeView()
+                } label: {
+                    menuRow(icon: "person.text.rectangle", title: "명함 → Google 연락처")
+                }
+                .accessibilityIdentifier("settings.cards")
+            }
             if let referralURL {
                 ShareLink(item: referralURL) {
                     menuRow(icon: "person.badge.plus", title: "친구 초대")
                 }
                 .accessibilityIdentifier("settings.invite")
             }
+        }
+        .listRowBackground(Theme.surface)
+    }
 
+    private var supportSection: some View {
+        Section("정보·지원") {
             Button {
                 showingFeedback = true
             } label: {
