@@ -205,7 +205,9 @@ export function ProfileEditForm({
   const inputClass = "w-full rounded-lg border border-charcoal-700 bg-charcoal-800/50 px-4 py-2.5 text-sm text-charcoal-100 focus:border-navy-400 focus:outline-none focus:ring-1 focus:ring-navy-400/50";
 
   return (
-    <form onSubmit={handleProfileSave} className="w-full min-w-0 space-y-8" noValidate>
+    <form onSubmit={handleProfileSave} className="w-full min-w-0 space-y-8 max-md:pb-44" noValidate>
+      {/* 휴대폰: 고정된 저장 바·탭 막대 아래로 칸이 숨지 않게 — 초점·스크롤이 그 높이만큼 위에서 멈춘다 */}
+      <style>{`@media (max-width: 767px){main{scroll-padding-bottom:11rem}}`}</style>
       {/* Profile Section */}
       <section className="rounded-xl border border-charcoal-800/60 bg-charcoal-900/40">
         <div className="border-b border-charcoal-800/40 px-5 py-3">
@@ -317,7 +319,7 @@ export function ProfileEditForm({
           <div className="border-b border-charcoal-800/40 px-5 py-3">
             <h2 className="text-sm font-semibold text-charcoal-200">연락 정보</h2>
             <p className="mt-1 text-xs leading-relaxed text-charcoal-500">
-              &lsquo;프로필에 공개&rsquo;를 켠 칸만 내 공개 프로필에 보이고, {NOTICE}. 웹사이트·전화·이메일은 프로필에 아이콘으로 나와요. 로그인 이메일과는 별개예요.
+              &lsquo;프로필에 공개&rsquo;를 켠 칸만 공개 프로필에 보여요. 웹사이트·전화·이메일은 아이콘으로 나와요. 로그인 이메일과는 별개예요.
             </p>
           </div>
           <div className="space-y-2 p-5 pt-3">
@@ -574,11 +576,19 @@ export function ProfileEditForm({
         </div>
       </section>
 
-      <div className="pointer-events-none sticky bottom-4 z-10 flex items-center justify-end gap-3 max-md:bottom-[calc(5.5rem+env(safe-area-inset-bottom))]">
-        {profileMsg?.type === "error" && <p className="pointer-events-auto mr-auto rounded-lg bg-[rgb(var(--bg-surface))] px-3 py-2 text-xs text-red-600 shadow dark:text-red-400">{profileMsg.text}</p>}
-        <button type="submit" disabled={profileLoading || !hasChanges} className={`${buttonClasses({ variant: "primary", size: "md" })} pointer-events-auto shadow-lg disabled:shadow-none`} data-testid="profileEditSave">
-          {profileLoading ? "저장 중..." : "저장"}
-        </button>
+      {/* 저장 바 — 화면 폭, 바탕 있음, 휴대폰은 탭 막대 바로 위에 고정(입력을 가리지 않게 폼 아래 여백을 같은 높이만큼) */}
+      <div
+        className="fixed inset-x-0 z-20 border-t border-charcoal-800/40 bg-[rgb(var(--bg-base))] px-4 py-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] bottom-[calc(5.25rem+env(safe-area-inset-bottom))] md:sticky md:inset-x-auto md:bottom-0 md:-mx-1 md:rounded-t-xl md:px-3"
+        data-testid="profileEditBar"
+      >
+        <div className="mx-auto flex max-w-2xl items-center gap-3">
+          <p role="status" className={`min-w-0 flex-1 truncate text-xs ${profileMsg?.type === "error" ? "text-red-600 dark:text-red-400" : "text-charcoal-500"}`}>
+            {profileLoading ? "저장하는 중이에요…" : profileMsg?.type === "error" ? profileMsg.text : hasChanges ? "바뀐 내용이 있어요" : "바뀐 내용이 없어요"}
+          </p>
+          <button type="submit" disabled={profileLoading || !hasChanges} className={`${buttonClasses({ variant: "primary", size: "md" })} shrink-0 disabled:opacity-40`} data-testid="profileEditSave">
+            {profileLoading ? "저장 중…" : "저장"}
+          </button>
+        </div>
       </div>
 
     </form>
