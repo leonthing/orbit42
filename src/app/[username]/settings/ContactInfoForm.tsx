@@ -40,7 +40,7 @@ export function ContactInfoForm({ initial }: { initial: ContactForm }) {
     >
       <h2 className="text-sm font-semibold text-charcoal-200">연락 정보</h2>
       <p className="mt-1 text-xs leading-relaxed text-charcoal-500">
-        &lsquo;프로필에 공개&rsquo;를 켠 칸만 내 공개 프로필에 보이고, 링크를 아는 누구나 볼 수 있어요. 로그인 이메일과는 별개예요.
+        &lsquo;프로필에 공개&rsquo;를 켠 칸만 내 공개 프로필에 보이고, 로그아웃한 사람 누구나 볼 수 있어요(차단한 사람 포함). 로그인 이메일과는 별개예요.
       </p>
       <div className="mt-2 space-y-2">
         {CONTACT_KEYS.map((k) => (
@@ -72,6 +72,9 @@ export function ContactInfoForm({ initial }: { initial: ContactForm }) {
               onChange={(e) => set(k, e.target.value.trim() ? { value: e.target.value } : { value: e.target.value, show: false })}
               className="w-full min-h-11 rounded-lg border border-charcoal-800/70 bg-[rgb(var(--bg-base))] px-3 py-2 text-base text-charcoal-100 placeholder:text-charcoal-600 focus:border-navy-400 focus:outline-none md:text-sm"
             />
+            {form[k].show && (
+              <p className="mt-1 text-xs text-charcoal-500">로그아웃한 사람 누구나 볼 수 있어요(차단한 사람 포함)</p>
+            )}
           </div>
         ))}
       </div>

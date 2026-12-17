@@ -61,3 +61,23 @@ test("허용 목록: 비면 아무도, 목록에 있는 id 만, CONTACT_OFF 가 
   process.env.CONTACT_OFF = "1";
   assert.equal(contactOpenFor("a"), false);
 });
+
+test("공개 스위치: 기본 꺼짐, CONTACT_PUBLIC=1 이면 모두, CONTACT_OFF=1 이 우선", async () => {
+  const { contactOpenFor } = await import("@/lib/contact-access");
+  const keep = { ...process.env };
+  try {
+    delete process.env.CONTACT_OFF;
+    delete process.env.CONTACT_PUBLIC;
+    process.env.CONTACT_PREVIEW_USER_IDS = "a";
+    assert.equal(contactOpenFor("a"), true);
+    assert.equal(contactOpenFor("b"), false);
+    process.env.CONTACT_PUBLIC = "1";
+    assert.equal(contactOpenFor("b"), true);
+    assert.equal(contactOpenFor(null), false);
+    process.env.CONTACT_OFF = "1";
+    assert.equal(contactOpenFor("a"), false);
+    assert.equal(contactOpenFor("b"), false);
+  } finally {
+    process.env = keep;
+  }
+});
