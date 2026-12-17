@@ -172,6 +172,16 @@ private struct MyProfileContent: View {
         }
     }
 
+    /// 내가 공개를 켠 연락 정보(웹사이트·전화·이메일) — 손님에게 보이는 것과 같은 칸
+    private var ownContactIcons: [ProfileIconItem] {
+        guard ContactStore.shared.isOpen(for: username), let c = ContactStore.shared.info else { return [] }
+        return ProfileIconItem.contacts(
+            website: c.website.show ? c.website.value : nil,
+            phone: c.phone.show ? c.phone.value : nil,
+            email: c.email.show ? c.email.value : nil
+        )
+    }
+
     private var orbiting: Int? {
         viewModel.data?.orbiting ?? auth.user?.orbiting
     }
@@ -207,20 +217,9 @@ private struct MyProfileContent: View {
                 interestChips(interests)
             }
 
-            if !socialLinkItems.isEmpty {
-                HStack(spacing: 10) {
-                    ForEach(socialLinkItems) { link in
-                        Button {
-                            openURL(link.url)
-                        } label: {
-                            SocialIcon(kind: link.kind, size: 18)
-                                .foregroundStyle(Theme.accentText)
-                                .frame(width: 34, height: 34)
-                                .background(Theme.fill(0.08), in: Circle())
-                        }
-                        .accessibilityLabel(link.kind.label)
-                    }
-                }
+            let iconItems = ProfileIconItem.socials(socialLinkItems) + ownContactIcons
+            if !iconItems.isEmpty {
+                ProfileIconRow(items: iconItems)
             }
 
             if orbiting != nil || orbiters != nil {

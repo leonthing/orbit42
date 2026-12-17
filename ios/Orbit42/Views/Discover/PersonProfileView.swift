@@ -3,6 +3,7 @@ import SwiftUI
 /// 타인 프로필 화면 — 헤더(아바타/이름/bio/관심사/오르빗/평점) + 팔로우 토글 +
 /// 시간 요청 + 열린 슬롯 목록(탭 → 예약 화면).
 struct PersonProfileView: View {
+    @State private var publicContact: PublicContact?
     @Environment(\.openURL) private var openURL
     @State private var viewModel: PersonProfileViewModel
     @State private var showingTimeRequest = false
@@ -78,6 +79,9 @@ struct PersonProfileView: View {
         .task {
             if !PostsStore.shared.open { await PostsStore.shared.refresh() }
             await viewModel.load()
+            // 공개한 연락 정보 아이콘 — 서버가 차단·비공개·공개 스위치를 판정(그 밖은 {})
+            let path = "/api/v1/users/\(viewModel.username.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? viewModel.username)/contact"
+            publicContact = try? await APIClient.shared.get(path)
             // 방문 흐름 ① 다른 사람 프로필 열람 (개선-32) — 출처(dm)는 이 프로필에서 이어지는 단계까지
             Funnel.ref = funnelRef
             if let data = viewModel.data, !data.isMe { Funnel.profileViewed(username: viewModel.username) }
@@ -234,9 +238,10 @@ struct PersonProfileView: View {
                 interestChips(data.user.interestTags)
             }
 
-            let socialLinks = data.user.socialLinkItems
-            if !socialLinks.isEmpty {
-                socialLinksRow(socialLinks)
+            let iconItems = ProfileIconItem.socials(data.user.socialLinkItems)
+                + ProfileIconItem.contacts(website: publicContact?.website, phone: publicContact?.phone, email: publicContact?.email)
+            if !iconItems.isEmpty {
+                ProfileIconRow(items: iconItems)
             }
 
             let experience = Array(data.user.experienceItems.prefix(3))
@@ -255,22 +260,6 @@ struct PersonProfileView: View {
     }
 
     // MARK: - 소셜 링크 / 경력 / 학력
-
-    private func socialLinksRow(_ links: [SocialLinkItem]) -> some View {
-        HStack(spacing: 10) {
-            ForEach(links) { link in
-                Button {
-                    openURL(link.url)
-                } label: {
-                    SocialIcon(kind: link.kind, size: 18)
-                        .foregroundStyle(Theme.accentText)
-                        .frame(width: 34, height: 34)
-                        .background(Theme.fill(0.08), in: Circle())
-                }
-                .accessibilityLabel(link.kind.label)
-            }
-        }
-    }
 
     private func experienceSection(_ items: [Experience]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
