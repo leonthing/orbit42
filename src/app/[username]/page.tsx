@@ -35,6 +35,9 @@ import { ComingUpCard } from "./ComingUpCard";
 import { InsightsCard } from "./InsightsCard";
 import { ProfileCalendarCards } from "./ProfileCalendarCards";
 import { PublicLinkProfile } from "./PublicLinkProfile";
+import { ProfileQrButton } from "./ProfileQrButton";
+import { visibleContactFor } from "@/lib/contact-info-server";
+import { contactOpenFor } from "@/lib/contact-access";
 import { displayCustomLinks } from "@/lib/custom-links";
 import { ProfileTabs } from "./ProfileTabs";
 import { ShareMenu } from "@/components/ShareMenu";
@@ -262,6 +265,8 @@ export default async function PublicProfile({
   // 방문자에게는 SNS 바이오에 걸어두기 좋은 링크트리형 화면을 보여준다.
   // (소유자는 아래의 대시보드 화면을 그대로 쓴다)
   if (asVisitor) {
+    // 연락 정보: 공개를 켠 칸만, 차단 관계면 없음. '손님으로 보기'는 로그인 안 한 손님 기준.
+    const contact = (await visibleContactFor(params.username, guestPreview ? null : (session?.username ?? null)))?.contact ?? null;
     return (
       <>
         <JsonLd data={[personSchema, breadcrumbSchema]} />
@@ -304,6 +309,7 @@ export default async function PublicProfile({
           totalBookings={value?.total_bookings ?? 0}
           themeKey={(profile.link_theme as string | null) ?? null}
           canvas={guestPreview}
+          contact={contact}
           customLinks={displayCustomLinks((profile as { custom_links?: unknown }).custom_links)}
         />
       </>
@@ -414,6 +420,14 @@ export default async function PublicProfile({
             }
             compact={!isOwner}
           />
+          {isOwner && contactOpenFor(authorId) && (
+            <ProfileQrButton
+              url={profileUrl}
+              name={profile.display_name || profile.username}
+              username={profile.username}
+              isPrivate={!!profile.is_private}
+            />
+          )}
           {isOwner && (
             <StoryShareButton
               imagePath={`/api/story/${params.username}`}
@@ -504,6 +518,15 @@ export default async function PublicProfile({
               wide
             />
           </div>
+          {contactOpenFor(authorId) && (
+            <ProfileQrButton
+              url={profileUrl}
+              name={profile.display_name || profile.username}
+              username={profile.username}
+              isPrivate={!!profile.is_private}
+              wide
+            />
+          )}
           {[
             { href: `/${params.username}?view=guest`, icon: "eye", label: "내 공개 페이지 보기", sub: "링크를 받은 사람에게 보이는 화면" },
             { href: `/${params.username}/timeline`, icon: "stack", label: "타임라인", sub: "완료한 일정과 팔로잉의 기록" },

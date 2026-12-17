@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { getProfile } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import { SettingsForm } from "./SettingsForm";
+import { ContactInfoForm } from "./ContactInfoForm";
+import { getMyContactForm } from "@/lib/contact-info-server";
+import { contactOpenFor } from "@/lib/contact-access";
 import { PasswordForm } from "./PasswordForm";
 import { ThemeSection } from "./ThemeSection";
 import { AvatarUploader } from "./AvatarUploader";
@@ -43,6 +46,7 @@ export const dynamic = "force-dynamic";
 // 이름은 휴대폰 설정 목록·iOS 와 같은 말(11/21 묶음 나). 순서는 아래 섹션이 놓인 순서(스크롤 위치 표시가 따라감).
 const SECTIONS = [
   { id: "profile", label: "프로필" },
+  { id: "contact", label: "연락 정보" },
   { id: "google", label: "Google 캘린더" },
   { id: "link-theme", label: "공개 링크 테마" },
   { id: "calendars", label: "내 캘린더" },
@@ -99,6 +103,7 @@ export default async function SettingsPage({
   const paymentInstructions =
     (payRow as { payment_instructions: string | null } | null)?.payment_instructions ?? null;
   const isPrivate = Boolean((payRow as { is_private?: boolean } | null)?.is_private);
+  const contactForm = userId && contactOpenFor(userId) ? await getMyContactForm(userId) : null;
   const blockedUsers = userId ? await listBlockedUsers(userId).catch(() => []) : [];
   const weekStart = normalizeWeekStart((payRow as { week_start?: string } | null)?.week_start);
 
@@ -114,7 +119,7 @@ export default async function SettingsPage({
           ‹ 설정
         </Link>
       ) : (
-        <SettingsPhoneList username={params.username} cardsOpen={cardsOpenFor(userId)} />
+        <SettingsPhoneList username={params.username} cardsOpen={cardsOpenFor(userId)} contactOpen={!!contactForm} />
       )}
 
       {!profile.email_verified && (
@@ -125,7 +130,7 @@ export default async function SettingsPage({
 
       <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
         <div className="max-md:hidden">
-          <SectionNav items={SECTIONS} />
+          <SectionNav items={contactForm ? SECTIONS : SECTIONS.filter((s) => s.id !== "contact")} />
         </div>
 
         <div className="min-w-0 flex-1 space-y-6">
@@ -151,6 +156,12 @@ export default async function SettingsPage({
               createdAt={profile.created_at}
             />
           </section>
+
+          {contactForm && (
+            <section id="contact" className={`scroll-mt-16 ${ph("contact")}`}>
+              <ContactInfoForm initial={contactForm} />
+            </section>
+          )}
 
           <section id="google" className={`scroll-mt-16 ${ph("google")}`}>
             {googleError && (

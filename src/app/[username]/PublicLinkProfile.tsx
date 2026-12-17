@@ -7,6 +7,8 @@ import { SOCIAL_ICONS } from "@/components/SocialIcon";
 import { resolveLinkTheme } from "@/lib/link-themes";
 import type { CustomLink } from "@/lib/custom-links";
 import { PhotoPostGrid, type GridPost } from "@/components/posts/PhotoPostGrid";
+import { ProfileContact } from "./ProfileContact";
+import type { PublicContact } from "@/lib/contact-info";
 
 /**
  * 링크트리형 공개 프로필 — SNS 바이오에 걸어두는 "얼굴" 화면.
@@ -64,6 +66,7 @@ export function PublicLinkProfile({
   canvas,
   customLinks = [],
   photoPosts = [],
+  contact = null,
 }: {
   username: string;
   displayName: string;
@@ -87,6 +90,8 @@ export function PublicLinkProfile({
   customLinks?: CustomLink[];
   /** 글·사진(1.10.0) 최근 공개 글 6개 — 볼 수 없거나 0개면 빈 배열(칸 없음) */
   photoPosts?: GridPost[];
+  /** 공개를 켠 연락 정보만(lib/contact-info-server 가 거른 값) — 없으면 null */
+  contact?: PublicContact | null;
 }) {
   const theme = resolveLinkTheme(themeKey);
   const socials = Object.entries(SOCIAL_META)
@@ -316,6 +321,8 @@ export function PublicLinkProfile({
             />
           )}
         </div>
+
+        {contact && <ProfileContact username={username} contact={contact} theme={theme} />}
 
         {/* 글·사진 (1.10.0) — 예약 칸 아래. 공개 글이 없으면 칸을 그리지 않는다 */}
         {photoPosts.length > 0 && (

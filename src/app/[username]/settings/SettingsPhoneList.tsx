@@ -9,7 +9,7 @@ import { logout } from "@/lib/auth-actions";
 
 type Row = { label: string; href: string; sub?: string; external?: boolean; danger?: boolean };
 
-export function SettingsPhoneList({ username, cardsOpen }: { username: string; cardsOpen: boolean }) {
+export function SettingsPhoneList({ username, cardsOpen, contactOpen }: { username: string; cardsOpen: boolean; contactOpen: boolean }) {
   const router = useRouter();
   const t = (tab: string) => `/${username}/settings?tab=${tab}`;
   const groups: Array<{ title: string; rows: Row[] }> = [
@@ -17,6 +17,7 @@ export function SettingsPhoneList({ username, cardsOpen }: { username: string; c
       title: "계정",
       rows: [
         { label: "프로필", href: t("profile"), sub: "사진·이름·소개·관심사·SNS" },
+        ...(contactOpen ? [{ label: "연락 정보", href: t("contact"), sub: "웹사이트·전화·이메일·주소" }] : []),
         { label: "계정", href: t("account"), sub: "비밀번호" },
         { label: "개인정보·안전", href: t("privacy"), sub: "프로필 비공개 · 차단 관리" },
       ],
