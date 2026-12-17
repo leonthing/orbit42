@@ -35,13 +35,12 @@ import { ComingUpCard } from "./ComingUpCard";
 import { InsightsCard } from "./InsightsCard";
 import { ProfileCalendarCards } from "./ProfileCalendarCards";
 import { PublicLinkProfile } from "./PublicLinkProfile";
-import { ProfileQrButton } from "./ProfileQrButton";
+import { ProfileShareSheet } from "./ProfileShareSheet";
 import { visibleContactFor } from "@/lib/contact-info-server";
 import { contactOpenFor } from "@/lib/contact-access";
 import { displayCustomLinks } from "@/lib/custom-links";
 import { ProfileTabs } from "./ProfileTabs";
 import { ShareMenu } from "@/components/ShareMenu";
-import { StoryShareButton } from "@/components/StoryShare";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE } from "@/lib/constants";
 import {
@@ -411,29 +410,21 @@ export default async function PublicProfile({
               />
             </>
           )}
-          <ShareMenu
-            url={profileUrl}
-            title={`${profile.display_name || profile.username} (@${profile.username}) | Orbit42`}
-            text={
-              profile.bio ||
-              `${profile.display_name || profile.username}님의 시간을 Orbit42에서 예약해보세요`
-            }
-            compact={!isOwner}
-          />
-          {isOwner && contactOpenFor(authorId) && (
-            <ProfileQrButton
+          {isOwner ? (
+            <ProfileShareSheet
               url={profileUrl}
-              name={profile.display_name || profile.username}
+              title={`${profile.display_name || profile.username} (@${profile.username}) | Orbit42`}
+              text={profile.bio || `${profile.display_name || profile.username}님의 시간을 Orbit42에서 예약해보세요`}
               username={profile.username}
               isPrivate={!!profile.is_private}
+              qrOpen={contactOpenFor(authorId)}
             />
-          )}
-          {isOwner && (
-            <StoryShareButton
-              imagePath={`/api/story/${params.username}`}
-              linkUrl={profileUrl}
-              fileName={`orbit42-${params.username}`}
-              label="스토리 이미지"
+          ) : (
+            <ShareMenu
+              url={profileUrl}
+              title={`${profile.display_name || profile.username} (@${profile.username}) | Orbit42`}
+              text={profile.bio || `${profile.display_name || profile.username}님의 시간을 Orbit42에서 예약해보세요`}
+              compact
             />
           )}
           {!isOwner && session && (
@@ -510,23 +501,16 @@ export default async function PublicProfile({
               </svg>
               프로필 편집
             </Link>
-            <ShareMenu
+            <ProfileShareSheet
               url={profileUrl}
               title={`${profile.display_name || profile.username} (@${profile.username}) | Orbit42`}
               text={profile.bio || `${profile.display_name || profile.username}님의 시간을 Orbit42에서 예약해보세요`}
-              label="프로필 공유"
+              username={profile.username}
+              isPrivate={!!profile.is_private}
+              qrOpen={contactOpenFor(authorId)}
               wide
             />
           </div>
-          {contactOpenFor(authorId) && (
-            <ProfileQrButton
-              url={profileUrl}
-              name={profile.display_name || profile.username}
-              username={profile.username}
-              isPrivate={!!profile.is_private}
-              wide
-            />
-          )}
           {[
             { href: `/${params.username}?view=guest`, icon: "eye", label: "내 공개 페이지 보기", sub: "링크를 받은 사람에게 보이는 화면" },
             { href: `/${params.username}/timeline`, icon: "stack", label: "타임라인", sub: "완료한 일정과 팔로잉의 기록" },
