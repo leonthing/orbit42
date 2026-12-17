@@ -20,25 +20,33 @@ type Input = {
   links: unknown;
 };
 
-const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
-const YEAR = (v: unknown) => { const t = str(v, 8); return /^\d{4}$/.test(t) ? t : ""; };
+const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+/** 연도 — 앞의 4자리 숫자를 뽑는다('2020년'·'2020.03' → '2020'). 못 읽으면 적힌 그대로 둔다(지우지 않는다). */
+const YEAR = (v: unknown) => { const t = str(v); return t.match(/\d{4}/)?.[0] ?? t; };
+class Bad extends Error {}
+const limit = (v: string, max: number, what: string) => { if (v.length > max) throw new Bad(`${what}은(는) ${max}자까지 적을 수 있어요.`); return v; };
 
-/** 학력·경력·관심사 — 옛 설정 저장(updateProfile)은 모양·길이를 거르지 않았다. 여기서 칸·길이·개수를 정해 걸러 낸다. */
+/** 학력·경력·관심사 — 옛 저장은 모양·길이를 거르지 않았다. 넘치면 잘라 버리지 않고 저장을 거절하고 이유를 알린다. */
 function cleanEducation(v: unknown): Education[] {
-  return (Array.isArray(v) ? v : []).slice(0, 10).map((e) => {
+  const list = Array.isArray(v) ? v : [];
+  if (list.length > 20) throw new Bad("학력은 20개까지 적을 수 있어요.");
+  return list.map((e) => {
     const x = (e && typeof e === "object" ? e : {}) as Record<string, unknown>;
-    return { school: str(x.school, 100), degree: str(x.degree, 60), field: str(x.field, 100), startYear: YEAR(x.startYear), endYear: YEAR(x.endYear) };
+    return { school: limit(str(x.school), 100, "학교명"), degree: limit(str(x.degree), 60, "학위"), field: limit(str(x.field), 100, "전공"), startYear: limit(YEAR(x.startYear), 20, "연도"), endYear: limit(YEAR(x.endYear), 20, "연도") };
   }).filter((e) => e.school);
 }
 function cleanExperience(v: unknown): Experience[] {
-  return (Array.isArray(v) ? v : []).slice(0, 10).map((e) => {
+  const list = Array.isArray(v) ? v : [];
+  if (list.length > 20) throw new Bad("경력은 20개까지 적을 수 있어요.");
+  return list.map((e) => {
     const x = (e && typeof e === "object" ? e : {}) as Record<string, unknown>;
-    return { company: str(x.company, 100), role: str(x.role, 100), description: str(x.description, 500), startYear: YEAR(x.startYear), endYear: YEAR(x.endYear), current: x.current === true };
+    return { company: limit(str(x.company), 100, "회사·조직"), role: limit(str(x.role), 100, "직무"), description: limit(str(x.description), 1000, "성과"), startYear: limit(YEAR(x.startYear), 20, "연도"), endYear: limit(YEAR(x.endYear), 20, "연도"), current: x.current === true };
   }).filter((e) => e.company);
 }
 function cleanInterests(v: unknown): string[] {
   const out: string[] = [];
-  for (const t of Array.isArray(v) ? v : []) { const s = str(t, 40); if (s && !out.includes(s)) out.push(s); if (out.length >= 10) break; }
+  for (const t of Array.isArray(v) ? v : []) { const s = limit(str(t), 40, "관심사"); if (s && !out.includes(s)) out.push(s); }
+  if (out.length > 20) throw new Bad("관심사는 20개까지 적을 수 있어요.");
   return out;
 }
 
@@ -52,8 +60,20 @@ export async function saveProfileEdit(input: Input): Promise<{ success: true } |
   const session = await getSession();
   if (!session) return { error: "다시 로그인해 주세요." };
   const src = (input && typeof input === "object" ? input : {}) as Partial<Input>;
-  const displayName = str(src.displayName, 100);
+  const displayName = str(src.displayName);
   if (!displayName) return { error: "이름을 적어 주세요.", field: "displayName" };
+  if (displayName.length > 100) return { error: "이름은 100자까지 적을 수 있어요.", field: "displayName" };
+  const bio = str(src.bio);
+  if (bio.length > 500) return { error: "소개는 500자까지 적을 수 있어요.", field: "displayName" };
+  let education: Education[], experience: Experience[], interests: string[];
+  try {
+    education = cleanEducation(src.education);
+    experience = cleanExperience(src.experience);
+    interests = cleanInterests(src.interests);
+  } catch (e) {
+    if (e instanceof Bad) return { error: e.message };
+    throw e;
+  }
   const social = parseSocialLinks(src.socialLinks ?? {});
   if ("error" in social) return { error: social.error };
   const contactOpen = contactOpenFor(userId);
@@ -67,11 +87,11 @@ export async function saveProfileEdit(input: Input): Promise<{ success: true } |
     .from("users")
     .update({
       display_name: displayName,
-      bio: str(src.bio, 500) || null,
+      bio: bio || null,
       social_links: social.links,
-      education: cleanEducation(src.education),
-      experience: cleanExperience(src.experience),
-      interests: cleanInterests(src.interests),
+      education,
+      experience,
+      interests,
       custom_links: links.links,
       updated_at: new Date().toISOString(),
     })

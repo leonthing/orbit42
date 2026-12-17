@@ -150,8 +150,7 @@ export function ProfileEditForm({
     if ("error" in result) {
       setBad(result.field ? { field: result.field, msg: result.error } : null);
       if (result.field) document.getElementById(`edit-${result.field}`)?.focus();
-      setProfileMsg({ type: "error", text: result.error });
-      toast.error(result.error);
+      setProfileMsg({ type: "error", text: result.error }); // 이유는 저장 바에 — 토스트는 겹치니 띄우지 않는다
       return;
     }
     setBad(null);
