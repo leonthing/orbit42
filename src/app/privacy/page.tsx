@@ -69,6 +69,7 @@ export default function PrivacyPage() {
             <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-charcoal-500">
               <li>Google 또는 Apple 로그인으로 이미 있는 계정에 들어간 경우, 계정을 지키기 위한 로그인 보안 기록(로그인 방법, 계정을 맞춘 기준, 시각, 이메일의 해시 값)을 90일 동안 보관한다는 내용을 더합니다.</li>
               <li>Google 사용자 데이터(11절): 명함 기능을 쓰는 경우 접근하는 Google 연락처·Drive 데이터와 사용 목적, 서비스에 저장하지 않는 것, 연결 해제 시 처리를 더하고, 처리 위탁 표의 Google 행에 Contacts·Drive API(명함)를, 외부 서비스 연동(1절)에 명함 연결을, 개인정보 국외 이전 표(5-1)의 Google 행에 명함 사진과 명함에서 읽은 연락처 정보를 더합니다.</li>
+              <li>프로필 연락 정보를 도입하며, 수집 항목(웹사이트 주소, 전화번호, 이메일 주소, 주소, 항목별 공개 여부)과 이용 목적, 공개 범위, 보유 기간을 더하고, 개인정보 국외 이전 표(5-1)의 Supabase 행에 연락 정보를 더합니다.</li>
             </ul>
             <p className="mt-2 text-xs text-charcoal-400">시행일 전까지는 아래 지금의 방침이 적용됩니다.</p>
           </div>
@@ -140,6 +141,19 @@ export default function PrivacyPage() {
                 </li>
               )}
               <li>이용자가 입력·업로드한 프로필, 관심사, 경력·학력</li>
+              {v1110 && (
+                <li>
+                  프로필 연락 정보를 적는 경우(선택): 웹사이트 주소, 전화번호, 이메일 주소(로그인
+                  이메일과 별개이며 자동으로 채우지 않음), 주소, 항목별 공개 여부. 이용 목적은
+                  이용자가 고른 항목을 공개 프로필에 보여 주고, 방문자가 연락처로 저장할 수 있게
+                  하는 것입니다. 모든 항목은 처음에 비공개이며, 이용자가 &lsquo;프로필에
+                  공개&rsquo;를 켠 항목만 공개됩니다. 공개한 항목은 로그인하지 않은 사람을 포함해
+                  누구나 볼 수 있고(이용자가 차단한 사람도 로그아웃하면 볼 수 있음), 검색 엔진에
+                  나타나거나 다른 사람이 복사·저장할 수 있습니다. 이미 다른 사람이 저장한 내용은
+                  공개를 끄거나 지워도 회수되지 않습니다. 프로필 QR에는 프로필 주소만 담기고 연락
+                  정보는 담기지 않습니다.
+                </li>
+              )}
               <li>
                 이용자가 생성한 콘텐츠: 캘린더 이벤트, 타임슬롯, 서비스 메뉴,
                 피드 글, 예약·입찰 내역
@@ -291,6 +305,13 @@ export default function PrivacyPage() {
                       파기합니다. 반응은 반응을 취소하거나 탈퇴하면 즉시 삭제합니다.
                     </li>
                   )}
+                  {v1110 && (
+                    <li>
+                      프로필 연락 정보: 회원이 지우거나 탈퇴할 때까지 보관합니다. 항목을 비우고
+                      저장하면 그 값을 즉시 지우고, 탈퇴하면 모두 즉시 파기합니다. 공개를 끈 항목은
+                      지울 때까지 비공개로 보관합니다.
+                    </li>
+                  )}
                   <li>
                     신고 처리 기록: 신고된 {v1100 ? "메시지·글과" : "메시지와"} 그 앞뒤 대화 중 신고 처리에 필요한
                     부분은 신고 처리 기록으로 남습니다. 삭제를 요청하셔도 신고 처리 기록은
@@ -400,7 +421,7 @@ export default function PrivacyPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-charcoal-800/40 align-top text-charcoal-300">
-                    {TRANSFERS.map((row) => (v1100 && row[0].startsWith("Supabase") ? [row[0], row[1], SUPABASE_ITEMS_1100, ...row.slice(3)] : row))
+                    {TRANSFERS.map((row) => (v1100 && row[0].startsWith("Supabase") ? [row[0], row[1], v1110 ? SUPABASE_ITEMS_1110 : SUPABASE_ITEMS_1100, ...row.slice(3)] : row))
                       .map((row) => (v1110 && row[0].startsWith("Google") ? GOOGLE_TRANSFER_1110 : row))
                       .map((row) => (
                       <tr key={row[0]}>
@@ -697,6 +718,20 @@ export default function PrivacyPage() {
                   </>
                 )}
               </p>
+              {v1110 && (
+                <p>
+                  <b>Profile contact information (not Google user data).</b> Users may
+                  optionally enter a website, phone number, email address and postal
+                  address. Each field is private by default and appears on the public
+                  profile only if the user turns on &ldquo;Show on profile&rdquo; for that
+                  field. A shown field can be seen by anyone, including people who are not
+                  signed in (and people the user has blocked, when they are signed out),
+                  may appear in search engines, and may be copied or saved by others;
+                  copies already saved cannot be recalled. The profile QR code contains
+                  only the profile URL. These fields are stored in our database (Supabase)
+                  until the user clears them or deletes the account.
+                </p>
+              )}
               <p className="rounded-lg bg-charcoal-800/40 px-3 py-2 text-xs">
                 Orbit42&apos;s use and transfer to any other app of information received
                 from Google APIs will adhere to the{" "}
@@ -755,7 +790,8 @@ export default function PrivacyPage() {
               {v1110 && PRIVACY_1110_EFFECTIVE_DATE && (
                 <li>
                   {PRIVACY_1110_EFFECTIVE_DATE}: Google·Apple 로그인 보안 기록 보관(90일) 추가, 명함
-                  기능의 Google 연락처·Drive 처리 추가, 외부 서비스 연동과 국외 이전 항목(Google)에 명함 추가
+                  기능의 Google 연락처·Drive 처리 추가, 외부 서비스 연동과 국외 이전 항목(Google)에 명함 추가,
+                  프로필 연락 정보 도입에 따른 수집 항목·이용 목적·공개 범위·보유 기간과 국외 이전 항목(Supabase) 추가
                 </li>
               )}
             </List>
@@ -790,6 +826,10 @@ const PROCESSORS_1110: [string, string, string][] = PROCESSORS_NEW.map(([who, wo
 // 1.10.0 시행일부터 Supabase 이전 항목에 글과 사진을 적는다
 const SUPABASE_ITEMS_1100 =
   "회원 정보, 예약·일정 기록, 예약 대화, 앱 푸시 기기 토큰, 프로필 사진, 회원이 올린 글과 사진 등 서비스에 저장되는 정보 전부";
+
+// 1.11.0 시행일부터 Supabase 이전 항목에 프로필 연락 정보를 적는다
+const SUPABASE_ITEMS_1110 =
+  "회원 정보, 예약·일정 기록, 예약 대화, 앱 푸시 기기 토큰, 프로필 사진, 회원이 올린 글과 사진, 프로필 연락 정보 등 서비스에 저장되는 정보 전부";
 
 // 1.11.0 시행일부터 5-1 Google 행에 명함을 더한다(저장 전 확인 화면의 같은 사람 찾기도 이전 시점)
 const GOOGLE_TRANSFER_1110: [string, string, string, string, string, string] = [

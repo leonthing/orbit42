@@ -33,12 +33,12 @@ export const TERMS_1100_NOTICE_DATE: string | null = "2026-11-20";
 export const TERMS_1100_EFFECTIVE_DATE: string | null = "2026-11-27";
 
 /**
- * 1.11.0 처리방침 개정(Leo 11/22 결정: ①②③④ 한 번에 — Google·Apple 로그인 보안 기록 90일, 명함의 Google 연락처·Drive).
- * Leo 11/24 확정: 안내 11/28, 시행 12/5(문구는 바뀌는 문장 한 장 그대로). null 이면 안내·새 문장 모두 안 보인다.
+ * 1.11.0 처리방침 개정(Leo 11/22 결정: ①②③④ 한 번에 — Google·Apple 로그인 보안 기록 90일, 명함의 Google 연락처·Drive) + 프로필 연락 정보(Leo 12/17).
+ * 날짜는 12/17 PO 안: 안내 12/18, 시행 12/25 (11/28·12/5 는 배포 전에 지나감). 문구·날짜 Leo 승인 전 push 금지. null 이면 안내·새 문장 모두 안 보인다.
  * 시행일 뒤에 운영 env OAUTH_AUDIT=1(PO 승인), 명함 공개 스위치는 Google 재검증 승인 뒤(Leo 승인).
  */
-export const PRIVACY_1110_NOTICE_DATE: string | null = "2026-11-28";
-export const PRIVACY_1110_EFFECTIVE_DATE: string | null = "2026-12-05";
+export const PRIVACY_1110_NOTICE_DATE: string | null = "2026-12-18";
+export const PRIVACY_1110_EFFECTIVE_DATE: string | null = "2026-12-25";
 
 export type LegalChange = "none" | "notice" | "effective";
 
