@@ -42,12 +42,26 @@ export function ContactInfoForm({ initial }: { initial: ContactForm }) {
       <p className="mt-1 text-xs leading-relaxed text-charcoal-500">
         &lsquo;프로필에 공개&rsquo;를 켠 칸만 내 공개 프로필에 보이고, 링크를 아는 누구나 볼 수 있어요. 로그인 이메일과는 별개예요.
       </p>
-      <div className="mt-4 space-y-4">
+      <div className="mt-2 space-y-2">
         {CONTACT_KEYS.map((k) => (
           <div key={k}>
-            <label htmlFor={`contact-${k}`} className="mb-1 block text-xs font-medium text-charcoal-400">
-              {CONTACT_LABEL[k]}
-            </label>
+            <div className="flex min-h-11 items-center justify-between">
+              <label htmlFor={`contact-${k}`} className="text-xs font-medium text-charcoal-400">
+                {CONTACT_LABEL[k]}
+              </label>
+              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-xs text-charcoal-400">
+                프로필에 공개
+                <input
+                  type="checkbox"
+                  role="switch"
+                  aria-label={`${CONTACT_LABEL[k]} 프로필에 공개`}
+                  checked={form[k].show}
+                  disabled={!form[k].value.trim()}
+                  onChange={(e) => set(k, { show: e.target.checked })}
+                  className="relative h-6 w-10 cursor-pointer appearance-none rounded-full bg-charcoal-700/60 transition-colors before:absolute before:left-0.5 before:top-0.5 before:h-5 before:w-5 before:rounded-full before:bg-white before:shadow before:transition-transform checked:bg-navy-500 checked:before:translate-x-4 disabled:cursor-default disabled:opacity-40"
+                />
+              </label>
+            </div>
             <input
               id={`contact-${k}`}
               type={INPUT[k].type}
@@ -58,22 +72,10 @@ export function ContactInfoForm({ initial }: { initial: ContactForm }) {
               onChange={(e) => set(k, e.target.value.trim() ? { value: e.target.value } : { value: e.target.value, show: false })}
               className="w-full min-h-11 rounded-lg border border-charcoal-800/70 bg-[rgb(var(--bg-base))] px-3 py-2 text-base text-charcoal-100 placeholder:text-charcoal-600 focus:border-navy-400 focus:outline-none md:text-sm"
             />
-            <label className="flex min-h-11 cursor-pointer items-center justify-between text-xs text-charcoal-400">
-              프로필에 공개
-              <input
-                type="checkbox"
-                role="switch"
-                aria-label={`${CONTACT_LABEL[k]} 프로필에 공개`}
-                checked={form[k].show}
-                disabled={!form[k].value.trim()}
-                onChange={(e) => set(k, { show: e.target.checked })}
-                className="relative h-6 w-10 cursor-pointer appearance-none rounded-full bg-charcoal-700/60 transition-colors before:absolute before:left-0.5 before:top-0.5 before:h-5 before:w-5 before:rounded-full before:bg-white before:shadow before:transition-transform checked:bg-navy-500 checked:before:translate-x-4 disabled:cursor-default disabled:opacity-40"
-              />
-            </label>
           </div>
         ))}
       </div>
-      <div className="mt-2 flex justify-end">
+      <div className="mt-3 flex justify-end">
         <button type="submit" disabled={pending} className={buttonClasses({ size: "sm" })}>
           저장
         </button>
