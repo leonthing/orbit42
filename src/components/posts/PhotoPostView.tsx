@@ -25,7 +25,7 @@ export type WebPost = {
   pinned?: boolean;
   /** 한 번도 공개하지 않은 임시 저장 글 — 글쓴이에게 '올리기' 버튼 */
   draft?: boolean;
-  /** 공개 스위치 꺼진 동안 공개 글 안내(서버 상수 POSTS_PUBLIC_FROM) */
+  /** 공개 스위치 꺼진 동안 공개 글 안내(서버 문장 postsPublicNotice) */
   publicNotice?: string | null;
   /** 공유 주소 */
   url: string;
