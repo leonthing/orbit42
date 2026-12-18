@@ -1,8 +1,8 @@
 export const NOTIFICATION_TYPES = [
   { key: "direct_message", label: "1:1 대화" },
   { key: "booking_message", label: "예약 대화" },
-  { key: "booking_received", label: "예약 요청/확정" },
-  { key: "booking_confirmed", label: "예약 확정" },
+  { key: "booking_received", label: "받은 예약·요청" },
+  { key: "booking_confirmed", label: "내 예약 확정됨" },
   { key: "booking_canceled", label: "예약 취소" },
   { key: "booking_reminder", label: "예약 리마인더 (하루 전)" },
   { key: "booking_reminder_1h", label: "예약 리마인더 (1시간 전)" },
