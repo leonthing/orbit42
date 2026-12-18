@@ -61,7 +61,7 @@ struct EditProfileSheet: View {
     private var isBusy: Bool { isSaving || isUploadingAvatar }
 
     private var canSave: Bool {
-        !displayName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isBusy
+        !displayName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isBusy && hasChanges
     }
 
     var body: some View {
@@ -555,9 +555,8 @@ struct EditProfileSheet: View {
 
     // MARK: - 저장 (바뀐 필드만 PATCH)
 
-    private func save() {
-        errorMessage = nil
-
+    /// 바뀐 칸만 담은 요청 — 저장 단추를 흐리게 할지(바뀐 것 없음)와 PATCH 본문에 같이 쓴다(웹 /edit·안드로이드와 같게)
+    private var pendingRequest: UpdateProfileRequest {
         var request = UpdateProfileRequest()
 
         let trimmedName = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -585,8 +584,17 @@ struct EditProfileSheet: View {
         if interests != (user.interests ?? []) {
             request.interests = interests
         }
+        return request
+    }
 
-        let contactChanged = contactDraft != nil && contactDraft != ContactStore.shared.info
+    private var contactChanged: Bool { contactDraft != nil && contactDraft != ContactStore.shared.info }
+
+    private var hasChanges: Bool { !pendingRequest.isEmpty || contactChanged }
+
+    private func save() {
+        errorMessage = nil
+        let request = pendingRequest
+        let contactChanged = contactChanged
         guard !request.isEmpty || contactChanged else {
             dismiss()
             return

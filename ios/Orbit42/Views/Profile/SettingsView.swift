@@ -33,6 +33,10 @@ struct SettingsView: View {
         .background(Theme.background)
         .navigationTitle("설정")
         .navigationBarTitleDisplayMode(.inline)
+        // 12/19: 시트는 List 에 — 목록 안 Section 에 달면 눌러도 열리지 않았음(64)
+        .sheet(isPresented: $showingEditProfile) {
+            if let user = auth.user { EditProfileSheet(user: user) }
+        }
         .task { if !BrowseGate.isOn { await cardsStore.refresh() } }
         .confirmationDialog(
             "로그아웃할까요?",
@@ -200,9 +204,6 @@ struct SettingsView: View {
             Text("사진·소개·소셜 링크·연락 정보·공개 링크 테마·링크 페이지 버튼은 프로필 편집에서 바꿔요.")
         }
         .listRowBackground(Theme.surface)
-        .sheet(isPresented: $showingEditProfile) {
-            if let user = auth.user { EditProfileSheet(user: user) }
-        }
     }
 
     private var connectSection: some View {
