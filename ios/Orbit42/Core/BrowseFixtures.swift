@@ -222,26 +222,26 @@ enum BrowseFixtures {
 
 
 
-    private static func contact(_ id: String, _ name: String, color: String, ring: Int, days: Int, meetings: Int, hours: Double, last: String, next: String?, email: String? = nil, company: String? = nil, role: String? = nil) -> String {
+    private static func contact(_ id: String, _ name: String, color: String, ring: Int, days: Int, meetings: Int, hours: Double, last: String, next: String?, email: String? = nil, company: String? = nil, role: String? = nil, nextTitle: String? = nil) -> String {
         """
         {"id":"\(id)","name":"\(name)","email":\(email.map { "\"\($0)\"" } ?? "null"),"company":\(company.map { "\"\($0)\"" } ?? "null"),"role":\(role.map { "\"\($0)\"" } ?? "null"),"memo":null,"status":"active","source":"calendar","color":"\(color)","member":null,
         "following":false,"lastMetAt":"@D(-\(days),10:00)","daysSince":\(days),"meetings90":\(meetings),"meetingsTotal":\(meetings),"hoursTogether":\(hours),
-        "lastMeetingTitle":"\(last)","nextMeetingAt":\(next.map { "\"\($0)\"" } ?? "null"),"nextMeetingTitle":\(next == nil ? "null" : "\"다음 만남\""),"ring":\(ring),"archivedAt":null}
+        "lastMeetingTitle":"\(last)","nextMeetingAt":\(next.map { "\"\($0)\"" } ?? "null"),"nextMeetingTitle":\(next == nil ? "null" : "\"\(nextTitle ?? "다음 만남")\""),"ring":\(ring),"archivedAt":null}
         """
     }
 
     /// 궤도 예시 — 이메일은 example.com(실제 주소 아님), 아이패드 '지난 만남' 한 줄이 참석자 이메일과 맞추는 데만 쓴다(1.12.0).
     /// 회사·직함을 넣어 목록 부제는 그쪽으로 보이게(이메일이 화면에 나오지 않게, PO 12/18). 실제 회사처럼 보이지 않는 예시 이름만.
-    private typealias ExampleContact = (id: String, name: String, color: String, ring: Int, days: Int, meetings: Int, hours: Double, last: String, next: String?, email: String, company: String, role: String)
+    private typealias ExampleContact = (id: String, name: String, color: String, ring: Int, days: Int, meetings: Int, hours: Double, last: String, next: String?, nextTitle: String?, email: String, company: String, role: String)
     private static let contactList: [ExampleContact] = [
-        ("browse-p1", "예시 게스트 A", "#E8775A", 1, 3, 4, 3.5, "커피챗 30분", "@D(0,11:00)", "guest-a@example.com", "예시 스튜디오", "디자이너"),
-        ("browse-p2", "예시 게스트 B", "#5A9BE8", 1, 6, 2, 2, "포트폴리오 멘토링 60분", "@D(1,10:00)", "guest-b@example.com", "예시 랩", "개발자"),
-        ("browse-p3", "예시 동료", "#22C55E", 2, 14, 3, 4, "주간 회고", nil, "coworker@example.com", "예시 컴퍼니", "PM"),
-        ("browse-p4", "예시 친구", "#F59E0B", 3, 40, 1, 1.5, "저녁 약속", nil, "friend@example.com", "예시 출판사", "에디터"),
+        ("browse-p1", "예시 게스트 A", "#E8775A", 1, 3, 4, 3.5, "커피챗 30분", "@D(0,11:00)", "커피챗 30분 — 예시 게스트", "guest-a@example.com", "예시 스튜디오", "디자이너"),
+        ("browse-p2", "예시 게스트 B", "#5A9BE8", 1, 6, 2, 2, "포트폴리오 멘토링 60분", "@D(1,10:00)", "멘토링 60분 — 예시 게스트", "guest-b@example.com", "예시 랩", "개발자"),
+        ("browse-p3", "예시 동료", "#22C55E", 2, 14, 3, 4, "주간 회고", nil, nil, "coworker@example.com", "예시 컴퍼니", "PM"),
+        ("browse-p4", "예시 친구", "#F59E0B", 3, 40, 1, 1.5, "저녁 약속", nil, nil, "friend@example.com", "예시 출판사", "에디터"),
     ]
 
     private static func contactJSON(_ c: ExampleContact) -> String {
-        contact(c.id, c.name, color: c.color, ring: c.ring, days: c.days, meetings: c.meetings, hours: c.hours, last: c.last, next: c.next, email: c.email, company: c.company, role: c.role)
+        contact(c.id, c.name, color: c.color, ring: c.ring, days: c.days, meetings: c.meetings, hours: c.hours, last: c.last, next: c.next, email: c.email, company: c.company, role: c.role, nextTitle: c.nextTitle)
     }
 
     /// GET /people/{id} 예시 — 마지막 만남 하나를 past 로
