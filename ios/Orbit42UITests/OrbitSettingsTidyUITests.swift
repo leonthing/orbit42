@@ -81,7 +81,8 @@ final class OrbitSettingsTidyUITests: XCTestCase {
         XCTAssertTrue(gear.waitForExistence(timeout: 10))
         gear.tap()
         XCTAssertTrue(app.navigationBars["설정"].waitForExistence(timeout: 5))
-        for header in ["계정", "캘린더·연결", "예약 링크", "알림·화면", "정보·지원"] {
+        // 1.12.0 설정 정리 뒤 묶음(공개 링크 테마는 프로필 편집 '공개 페이지 꾸미기'로 옮김)
+        for header in ["계정", "캘린더", "예약 받기", "알림·화면", "연결", "정보·지원"] {
             let h = app.staticTexts[header].firstMatch
             for _ in 0..<6 where !h.exists { app.swipeUp() }
             XCTAssertTrue(h.exists, "묶음 없음: \(header)")
@@ -92,7 +93,7 @@ final class OrbitSettingsTidyUITests: XCTestCase {
         shot("44-settings-top")
 
         let pushes = ["settings.account", "settings.blocked", "settings.calendars", "settings.google", "settings.peopleImport",
-                      "settings.buffers", "settings.payment", "settings.services", "settings.linkTheme", "settings.notifications"]
+                      "settings.buffers", "settings.payment", "settings.services", "settings.notifications"]
         for id in pushes {
             let row = app.descendants(matching: .any)[id].firstMatch
             for _ in 0..<6 where !(row.exists && row.isHittable) { app.swipeUp() }
