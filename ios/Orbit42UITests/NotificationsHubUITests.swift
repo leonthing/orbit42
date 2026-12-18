@@ -43,11 +43,16 @@ final class NotificationsHubUITests: XCTestCase {
         XCTAssertTrue(app.switches["morningSummaryToggle"].exists, "② 아침 요약")
         sleep(1); shot("iPhone_설정알림_1위")
         let server = app.staticTexts["받는 방법 (메시지·예약)"]
-        dragUp(); dragUp()
-        XCTAssertTrue(server.exists, "③ 받는 방법")
+        XCTAssertTrue(server.waitForExistence(timeout: 5), "③ 받는 방법")
         let morning = app.staticTexts["아침 요약"].firstMatch
         if morning.exists { XCTAssertLessThan(morning.frame.minY, server.frame.minY, "아침 요약이 받는 방법보다 위") }
-        sleep(1); shot("iPhone_설정알림_2아래")
+        XCTAssertTrue(app.switches["pushToggle-direct_message"].exists, "③ 맨 위 앱 푸시(1:1 대화)")
+        XCTAssertTrue(app.switches["pushToggle-booking_message"].exists, "③ 앱 푸시(예약 대화)")
+        dragUp()
+        XCTAssertTrue(app.staticTexts["받은 예약·요청"].exists, "새 이름")
+        sleep(1); shot("iPhone_설정알림_2가운데")
+        dragUp(); dragUp(); dragUp()
+        sleep(1); shot("iPhone_설정알림_3아래")
     }
 
     func testCalendarSettingsKeepsOnlyLink() throws {

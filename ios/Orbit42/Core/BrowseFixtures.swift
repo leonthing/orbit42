@@ -442,9 +442,23 @@ enum BrowseFixtures {
     {"id":"browse-e1","title":"디자인 스터디","startAt":"@D(-2,10:00)","endAt":"@D(-2,12:00)","allDay":false,"hours":2,"calendarId":"browse-cal-life","calendarName":"개인","calendarColor":"#22c55e","goalTitle":null,"imageUrls":[],"note":null,"visibility":null}]}
     """#
 
+    /// 서버 NOTIFICATION_TYPES 와 같은 16가지 + 앱 푸시 2개(1:1 대화·예약 대화) — 12/19 서버 이름(받은 예약·요청 / 내 예약 확정됨)
     private static let notificationPrefs = #"""
-    {"prefs":[{"type":"booking_received","label":"예약 요청/확정","inApp":true,"email":true},{"type":"booking_confirmed","label":"예약 확정","inApp":true,"email":true},
-    {"type":"booking_canceled","label":"예약 취소","inApp":true,"email":true},{"type":"booking_reminder","label":"예약 리마인더 (하루 전)","inApp":true,"email":true},{"type":"booking_reminder_1h","label":"예약 리마인더 (1시간 전)","inApp":true,"email":true},
-    {"type":"event_invite","label":"일정 초대","inApp":true,"email":true},{"type":"new_follower","label":"새 팔로워","inApp":true,"email":true}]}
+    {"prefs":[{"type":"direct_message","label":"1:1 대화","inApp":true,"email":true,"push":true},
+    {"type":"booking_message","label":"예약 대화","inApp":true,"email":true,"push":true},
+    {"type":"booking_received","label":"받은 예약·요청","inApp":true,"email":true,"push":null},
+    {"type":"booking_confirmed","label":"내 예약 확정됨","inApp":true,"email":true,"push":null},
+    {"type":"booking_canceled","label":"예약 취소","inApp":true,"email":true,"push":null},
+    {"type":"booking_reminder","label":"예약 리마인더 (하루 전)","inApp":true,"email":true,"push":null},
+    {"type":"booking_reminder_1h","label":"예약 리마인더 (1시간 전)","inApp":true,"email":true,"push":null},
+    {"type":"event_invite","label":"일정 초대","inApp":true,"email":true,"push":null},
+    {"type":"new_follower","label":"새 팔로워","inApp":true,"email":true,"push":null},
+    {"type":"comment_received","label":"댓글","inApp":true,"email":true,"push":null},
+    {"type":"reply_received","label":"답글","inApp":true,"email":true,"push":null},
+    {"type":"reaction","label":"반응(좋아요)","inApp":true,"email":true,"push":null},
+    {"type":"review_received","label":"후기","inApp":true,"email":true,"push":null},
+    {"type":"time_request","label":"시간 요청","inApp":true,"email":true,"push":null},
+    {"type":"invite_used","label":"내 추천으로 가입됨","inApp":true,"email":true,"push":null},
+    {"type":"weekly_digest","label":"주간 요약 이메일","inApp":true,"email":true,"push":null}]}
     """#
 }
