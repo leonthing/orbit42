@@ -37,10 +37,16 @@ final class OrbitSettingsTidyUITests: XCTestCase {
         XCTAssertTrue(searchField.waitForExistence(timeout: 5) && searchField.isHittable, "검색창이 처음부터 안 보임")
         sleep(1)
         shot("44-orbit-filled")
-        for _ in 0..<3 { app.swipeUp() }
+        // 빠른 튕기기(swipeUp) 대신 천천히 끌기 — 튕긴 뒤 시험 도구가 '앱 한가함' 신호를 60초씩 못 받는 일이 들쭉날쭉 있었다.
+        // 12/18 Instruments 로 59·64 둘 다 hang 0(대기 중 메인 스레드 2%) — 앱이 멈추는 것이 아니라 시험 도구 쪽 문제.
+        let drag = { [app] in
+            app!.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+                .press(forDuration: 0.05, thenDragTo: app!.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)))
+        }
+        for _ in 0..<3 { drag() }
         XCTAssertTrue(searchField.exists && searchField.isHittable, "스크롤하면 검색창이 사라짐")
         // 추천은 아직 팔로우하지 않은 다른 사람(예시 작가) — 열린 시간 칸과 섞이지 않는다
-        XCTAssertTrue(app.staticTexts["예시 작가"].firstMatch.exists || { app.swipeUp(); return app.staticTexts["예시 작가"].firstMatch.exists }(), "추천이 안 보임")
+        XCTAssertTrue(app.staticTexts["예시 작가"].firstMatch.exists || { drag(); return app.staticTexts["예시 작가"].firstMatch.exists }(), "추천이 안 보임")
         shot("44-orbit-filled-scrolled")
     }
 
