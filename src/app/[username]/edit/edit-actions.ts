@@ -8,6 +8,7 @@ import { requireUserId } from "@/lib/db";
 import { parseContactForm, type ContactKey } from "@/lib/contact-info";
 import { contactOpenFor } from "@/lib/contact-access";
 import { parseCustomLinks } from "@/lib/custom-links";
+import { nfc } from "@/lib/nfc";
 
 type Input = {
   displayName: string;
@@ -60,7 +61,7 @@ export async function saveProfileEdit(input: Input): Promise<{ success: true } |
   const session = await getSession();
   if (!session) return { error: "다시 로그인해 주세요." };
   const src = (input && typeof input === "object" ? input : {}) as Partial<Input>;
-  const displayName = str(src.displayName);
+  const displayName = nfc(str(src.displayName)); // ⑥ 이름은 NFC 로 저장(옛 설정 저장과 같게)
   if (!displayName) return { error: "이름을 적어 주세요.", field: "displayName" };
   if (displayName.length > 100) return { error: "이름은 100자까지 적을 수 있어요.", field: "displayName" };
   const bio = str(src.bio);

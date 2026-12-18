@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 /** 프로필 편집(12/17 정리) — 남에게 보이는 내 것: 사진, 이름·소개, 관심사, 소셜 링크·연락 정보, 경력·학력, 공개 페이지 꾸미기 */
 export default async function ProfileEditPage({ params }: { params: { username: string } }) {
   const session = await getSession();
-  if (!session) redirect(`/login?next=/${encodeURIComponent(params.username)}/edit`);
+  if (!session) redirect(`/login?next=${encodeURIComponent(`/${params.username}/edit`)}`);
   if (session.username !== params.username) redirect(`/${encodeURIComponent(session.username)}/edit`);
   const profile = await getProfile(params.username);
   if (!profile) notFound();
