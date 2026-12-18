@@ -65,6 +65,8 @@ enum BrowseFixtures {
         case ["reminders"]: template = #"{"reminders":[]}"#
         case ["timeline"]: template = timeline
         default:
+            if rest.count == 4, rest[0] == "calendar", rest[1] == "events", rest[3] == "participants" { template = participants(eventId: rest[2]); break }
+            if rest.count == 2, rest[0] == "people", let d = contactDetail(rest[1]) { template = d; break }
             if rest.count == 2, rest[0] == "users" { template = profile(rest[1]) }
             else if rest.count == 4, rest[0] == "users", rest[2] == "slots" { template = slotBooking(username: rest[1], slug: rest[3]) }
             else if rest.count == 2, rest[0] == "slots" { template = slotDetail(id: rest[1]) }
@@ -220,21 +222,49 @@ enum BrowseFixtures {
 
 
 
-    private static func contact(_ id: String, _ name: String, color: String, ring: Int, days: Int, meetings: Int, hours: Double, last: String, next: String?) -> String {
+    private static func contact(_ id: String, _ name: String, color: String, ring: Int, days: Int, meetings: Int, hours: Double, last: String, next: String?, email: String? = nil) -> String {
         """
-        {"id":"\(id)","name":"\(name)","email":null,"company":null,"role":null,"memo":null,"status":"active","source":"calendar","color":"\(color)","member":null,
+        {"id":"\(id)","name":"\(name)","email":\(email.map { "\"\($0)\"" } ?? "null"),"company":null,"role":null,"memo":null,"status":"active","source":"calendar","color":"\(color)","member":null,
         "following":false,"lastMetAt":"@D(-\(days),10:00)","daysSince":\(days),"meetings90":\(meetings),"meetingsTotal":\(meetings),"hoursTogether":\(hours),
         "lastMeetingTitle":"\(last)","nextMeetingAt":\(next.map { "\"\($0)\"" } ?? "null"),"nextMeetingTitle":\(next == nil ? "null" : "\"다음 만남\""),"ring":\(ring),"archivedAt":null}
         """
     }
 
+    /// 궤도 예시 — 이메일은 example.com(실제 주소 아님). 아이패드 '지난 만남' 한 줄이 참석자 이메일과 맞춘다(1.12.0)
+    private static let contactList: [(id: String, name: String, color: String, ring: Int, days: Int, meetings: Int, hours: Double, last: String, next: String?, email: String)] = [
+        ("browse-p1", "예시 게스트 A", "#E8775A", 1, 3, 4, 3.5, "커피챗 30분", "@D(0,11:00)", "guest-a@example.com"),
+        ("browse-p2", "예시 게스트 B", "#5A9BE8", 1, 6, 2, 2, "포트폴리오 멘토링 60분", "@D(1,10:00)", "guest-b@example.com"),
+        ("browse-p3", "예시 동료", "#22C55E", 2, 14, 3, 4, "주간 회고", nil, "coworker@example.com"),
+        ("browse-p4", "예시 친구", "#F59E0B", 3, 40, 1, 1.5, "저녁 약속", nil, "friend@example.com"),
+    ]
+
+    private static func contactJSON(_ c: (id: String, name: String, color: String, ring: Int, days: Int, meetings: Int, hours: Double, last: String, next: String?, email: String)) -> String {
+        contact(c.id, c.name, color: c.color, ring: c.ring, days: c.days, meetings: c.meetings, hours: c.hours, last: c.last, next: c.next, email: c.email)
+    }
+
+    /// GET /people/{id} 예시 — 마지막 만남 하나를 past 로
+    private static func contactDetail(_ id: String) -> String? {
+        guard let c = contactList.first(where: { $0.id == id }) else { return nil }
+        let past = #"{"id":"browse-m-\#(c.id)","source":"calendar","title":"\#(c.last)","startAt":"@D(-\#(c.days),10:00)","endAt":"@D(-\#(c.days),11:00)"}"#
+        return #"{"person":"# + contactJSON(c) + #","past":["# + past + #"],"upcoming":[]}"#
+    }
+
+    /// 일정 참석자 예시 — '포트폴리오 리뷰'는 1명, '클라이언트 미팅'은 3명, 나머지는 없음
+    private static func participants(eventId: String) -> String {
+        func row(_ i: Int, _ name: String, _ email: String) -> String {
+            #"{"id":"browse-pt-\#(eventId)-\#(i)","status":"accepted","username":null,"displayName":"\#(name)","avatarUrl":null,"email":"\#(email)"}"#
+        }
+        let rows: [String]
+        switch eventId {
+        case "browse-e9": rows = [row(1, "예시 게스트 B", "guest-b@example.com")]
+        case "browse-e11": rows = [row(1, "예시 게스트 A", "guest-a@example.com"), row(2, "예시 동료", "coworker@example.com"), row(3, "예시 친구", "friend@example.com")]
+        default: rows = []
+        }
+        return #"{"participants":["# + rows.joined(separator: ",") + "]}"
+    }
+
     private static var contacts: String {
-        let list = [
-            contact("browse-p1", "예시 게스트 A", color: "#E8775A", ring: 1, days: 3, meetings: 4, hours: 3.5, last: "커피챗 30분", next: "@D(0,11:00)"),
-            contact("browse-p2", "예시 게스트 B", color: "#5A9BE8", ring: 1, days: 6, meetings: 2, hours: 2, last: "포트폴리오 멘토링 60분", next: "@D(1,10:00)"),
-            contact("browse-p3", "예시 동료", color: "#22C55E", ring: 2, days: 14, meetings: 3, hours: 4, last: "주간 회고", next: nil),
-            contact("browse-p4", "예시 친구", color: "#F59E0B", ring: 3, days: 40, meetings: 1, hours: 1.5, last: "저녁 약속", next: nil),
-        ]
+        let list = contactList.map(contactJSON)
         #if DEBUG
         // 촬영·테스트용(BROWSE_EMPTY_ORBIT=1) — 궤도가 빈 새 계정 모습 (개선-44)
         if ProcessInfo.processInfo.environment["BROWSE_EMPTY_ORBIT"] == "1" {

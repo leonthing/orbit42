@@ -27,6 +27,7 @@ struct IPadSidePanel: View {
                 EventDetailSheet(viewModel: viewModel, event: viewModel.current(e), onClose: { content = .home },
                                  onEdit: { content = .edit(viewModel.current(e)) })
                     .id(e.id)
+                    .environment(\.bookingCounterpart, bookingCounterpart)
                     .accessibilityIdentifier("ipad.panel.event")
             case let .edit(e):
                 // 시트 대신 패널 안에서 수정(1.12.0). 취소·저장 → 그 일정 상세(저장 뒤 새 값, 캘린더를 옮겨 id 가 바뀌면 처음 화면)
@@ -59,6 +60,13 @@ struct IPadSidePanel: View {
             }
         }
         .accessibilityIdentifier("ipad.panel")
+    }
+
+    /// 예약 일정의 상대 — '지난 만남' 한 줄이 쓴다(받은 예약은 손님 이메일·username, 내가 한 예약은 호스트 username)
+    private func bookingCounterpart(_ id: String) -> LastMeeting.Counterpart? {
+        if let h = bookings.data?.host.first(where: { $0.id == id }) { return .init(email: h.guestEmail, username: h.guestUsername) }
+        if let g = bookings.data?.guest.first(where: { $0.id == id }) { return .init(email: nil, username: g.hostUsername) }
+        return nil
     }
 
     // MARK: 지금 답해야 할 것

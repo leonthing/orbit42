@@ -34,6 +34,11 @@ private enum AssetBucketChoice: String, CaseIterable, Identifiable {
 /// 자산 분류: PUT /api/v1/time-asset/event-bucket (선택 즉시 저장).
 struct EventDetailSheet: View {
     @Environment(\.dismiss) private var systemDismiss
+    /// 넓은 아이패드 패널(1.12.0) — '지난 만남' 한 줄. 아이폰에서는 쓰지 않는다
+    @Environment(\.wideIPad) private var wideIPad
+    @Environment(\.bookingCounterpart) private var bookingCounterpart
+    @Environment(PeopleStore.self) private var peopleStore: PeopleStore?
+    @State private var lastMeeting = LastMeetingModel()
     /// 아이패드 오른쪽 패널 안에서 열 때 — 닫기·삭제 뒤 패널을 비운다(시트가 아니라 dismiss 가 아무 일도 안 하므로)
     var onClose: (() -> Void)? = nil
     /// 아이패드 패널(1.12.0) — 연필을 누르면 시트 대신 패널 안에서 수정 화면으로
@@ -287,6 +292,18 @@ struct EventDetailSheet: View {
 
                 // 참석자는 구글·애플 캘린더처럼 시간·장소 바로 아래
                 participantsSection
+
+                if wideIPad, let line = lastMeeting.line {
+                    Section {
+                        Label(line, systemImage: "clock.arrow.circlepath")
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.secondaryText)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(line)
+                            .accessibilityIdentifier("lastMeetingLine")
+                    }
+                    .listRowBackground(Theme.surface)
+                }
 
                 if let description = event.description, !description.isEmpty {
                     Section("메모") {
@@ -549,8 +566,20 @@ struct EventDetailSheet: View {
                     participants = response.participants
                 }
             }
+            .task(id: lastMeetingKeys) {
+                guard wideIPad, let keys = lastMeetingKeys, let peopleStore else { return }
+                await lastMeeting.load(event: event, keys: keys, people: peopleStore)
+            }
             .interactiveDismissDisabled(isDeleting)
         }
+    }
+
+    /// 지난 만남을 찾을 사람 — 참석자를 받은 뒤에(초대받은 일정은 참석자 없이 구글 참석자만)
+    private var lastMeetingKeys: LastMeeting.Keys? {
+        guard wideIPad, event.isInvite || participants != nil else { return nil }
+        let counterpart = event.bookingId.flatMap { bookingCounterpart?($0) }
+        let k = LastMeeting.keys(event: event, participants: participants, counterpart: counterpart)
+        return k.isEmpty ? nil : k
     }
 
     @ViewBuilder
