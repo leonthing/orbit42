@@ -36,6 +36,8 @@ struct EventDetailSheet: View {
     @Environment(\.dismiss) private var systemDismiss
     /// 아이패드 오른쪽 패널 안에서 열 때 — 닫기·삭제 뒤 패널을 비운다(시트가 아니라 dismiss 가 아무 일도 안 하므로)
     var onClose: (() -> Void)? = nil
+    /// 아이패드 패널(1.12.0) — 연필을 누르면 시트 대신 패널 안에서 수정 화면으로
+    var onEdit: (() -> Void)? = nil
     private func dismiss() { if let onClose { onClose() } else { systemDismiss() } }
     @Environment(TabRouter.self) private var router
 
@@ -106,10 +108,11 @@ struct EventDetailSheet: View {
     /// 완료 체크 초록 — 웹과 동일한 #22c55e
     private static let completedGreen = Color(hexString: "#22c55e") ?? .green
 
-    init(viewModel: CalendarViewModel, event: CalendarEvent, onClose: (() -> Void)? = nil) {
+    init(viewModel: CalendarViewModel, event: CalendarEvent, onClose: (() -> Void)? = nil, onEdit: (() -> Void)? = nil) {
         self.viewModel = viewModel
         self.event = event
         self.onClose = onClose
+        self.onEdit = onEdit
         _selectedBucket = State(initialValue: event.bucketOverride)
         _earningKrw = State(initialValue: event.earningKrw)
         _isCompleted = State(initialValue: event.completed)
@@ -414,7 +417,7 @@ struct EventDetailSheet: View {
                             ProgressView().tint(Theme.secondaryText)
                         }
                         if canEdit {
-                            Button { showingEdit = true } label: {
+                            Button { if let onEdit { onEdit() } else { showingEdit = true } } label: {
                                 Image(systemName: "pencil")
                             }
                             .accessibilityLabel("수정")

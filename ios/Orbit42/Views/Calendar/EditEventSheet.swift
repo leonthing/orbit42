@@ -5,7 +5,10 @@ import SwiftUI
 /// 로컬↔구글, 구글(같은 계정)간 이동을 지원한다 (서버가 복사+삭제로 처리).
 /// 바뀐 필드만 보내고, 시작/종료는 서버 요구대로 항상 쌍으로 보낸다.
 struct EditEventSheet: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) private var systemDismiss
+    /// 아이패드 오른쪽 패널 안에서 열 때(1.12.0) — 취소·저장 뒤 패널을 상세로 되돌린다(시트가 아니라 dismiss 가 아무 일도 안 하므로)
+    var onClose: (() -> Void)? = nil
+    private func dismiss() { if let onClose { onClose() } else { systemDismiss() } }
 
     let viewModel: CalendarViewModel
     let event: CalendarEvent
@@ -78,9 +81,10 @@ struct EditEventSheet: View {
     private let originalStart: Date
     private let originalEnd: Date
 
-    init(viewModel: CalendarViewModel, event: CalendarEvent, onSaved: @escaping () -> Void) {
+    init(viewModel: CalendarViewModel, event: CalendarEvent, onClose: (() -> Void)? = nil, onSaved: @escaping () -> Void) {
         self.viewModel = viewModel
         self.event = event
+        self.onClose = onClose
         self.onSaved = onSaved
 
         _title = State(initialValue: event.title)

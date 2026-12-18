@@ -29,12 +29,15 @@ struct IPadCalendarView: View {
     enum PanelContent: Equatable {
         case home
         case event(CalendarEvent)
+        /// 패널 안 일정 수정(연필) — 취소·저장하면 그 일정 상세로 돌아간다
+        case edit(CalendarEvent)
         case add(Date?)
 
         static func == (a: PanelContent, b: PanelContent) -> Bool {
             switch (a, b) {
             case (.home, .home): return true
             case let (.event(x), .event(y)): return x.id == y.id && x.startAt == y.startAt
+            case let (.edit(x), .edit(y)): return x.id == y.id
             case let (.add(x), .add(y)): return x == y
             default: return false
             }
@@ -43,6 +46,7 @@ struct IPadCalendarView: View {
 
     private var selectedEventId: String? {
         if case let .event(e) = panel { return e.id }
+        if case let .edit(e) = panel { return e.id }
         return nil
     }
 
@@ -224,6 +228,9 @@ struct WeekGridView: View {
 
     /// 한 화면에 약 12시간(오전 8시~오후 8시)이 보이게 — 시간표 칸 높이에서 정한다
     @State private var hourHeight: CGFloat = 52
+    /// 시간 높이를 정한 칸 크기 — 같은 폭에서 높이가 줄면(패널에서 글을 쓸 때 키보드) 시간 높이를 그대로 둔다.
+    /// 줄였다 되돌리면 같은 스크롤 위치에서 다른 시간이 보이게 밀린다(12/18). 폭이 바뀌면(회전·화면 나누기) 다시 잰다.
+    @State private var sizedFor: CGSize = .zero
     private let gutter: CGFloat = 52
     private var calendar: Calendar { CalendarViewModel.calendar }
 
@@ -441,8 +448,8 @@ struct WeekGridView: View {
             }
             .background(GeometryReader { g in
                 Color.clear
-                    .onAppear { hourHeight = max(34, (g.size.height - 12) / 12) }
-                    .onChange(of: g.size.height) { _, h in hourHeight = max(34, (h - 12) / 12) }
+                    .onAppear { fitHours(to: g.size) }
+                    .onChange(of: g.size) { _, size in fitHours(to: size) }
             })
             .task(id: days.first) {
                 // 그려진 뒤에 — 이번 주면 '오늘 첫 일정'과 '지금-2시간' 중 이른 쪽, 아니면 그 주 첫 일정(없으면 오전 8시)
@@ -458,6 +465,14 @@ struct WeekGridView: View {
                 proxy.scrollTo("h\(min(h, 12))", anchor: .top)
             }
         }
+    }
+
+    /// 보이는 높이에 12시간쯤 들어가게(최소 34pt). 같은 폭에서 줄어드는 높이는 따르지 않는다.
+    private func fitHours(to size: CGSize) {
+        guard size.height > 0 else { return }
+        if size.width == sizedFor.width, size.height <= sizedFor.height { return }
+        sizedFor = size
+        hourHeight = max(34, (size.height - 12) / 12)
     }
 
     private var hourLines: some View {

@@ -24,9 +24,17 @@ struct IPadSidePanel: View {
             case .home:
                 ScrollView { todayTodos.padding(16) }
             case let .event(e):
-                EventDetailSheet(viewModel: viewModel, event: viewModel.current(e), onClose: { content = .home })
+                EventDetailSheet(viewModel: viewModel, event: viewModel.current(e), onClose: { content = .home },
+                                 onEdit: { content = .edit(viewModel.current(e)) })
                     .id(e.id)
                     .accessibilityIdentifier("ipad.panel.event")
+            case let .edit(e):
+                // 시트 대신 패널 안에서 수정(1.12.0). 취소·저장 → 그 일정 상세(저장 뒤 새 값, 캘린더를 옮겨 id 가 바뀌면 처음 화면)
+                EditEventSheet(viewModel: viewModel, event: e, onClose: { content = .event(viewModel.current(e)) }) {
+                    content = .event(viewModel.current(e))
+                }
+                .id("edit-" + e.id)
+                .accessibilityIdentifier("ipad.panel.edit")
             case let .add(start):
                 AddEventSheet(
                     viewModel: viewModel,
