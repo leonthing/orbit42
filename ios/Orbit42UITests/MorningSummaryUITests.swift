@@ -15,7 +15,9 @@ final class MorningSummaryUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["프로필"].waitForExistence(timeout: 20))
         app.tabBars.buttons["프로필"].tap()
         app.buttons["설정"].firstMatch.tap()
-        app.staticTexts["내 캘린더"].firstMatch.tap()
+        let notiRow = app.buttons["settings.notifications"].firstMatch  // 12/19: 아침 요약은 설정 › 알림
+        for _ in 0..<4 where !(notiRow.exists && notiRow.isHittable) { app.swipeUp() }
+        notiRow.tap()
         let toggle = app.switches["morningSummaryToggle"]
         for _ in 0..<6 where !toggle.exists { app.swipeUp() }
         XCTAssertTrue(toggle.waitForExistence(timeout: 5), "아침 일정 요약 스위치 없음")

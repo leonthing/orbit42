@@ -161,7 +161,7 @@ struct EditEventSheet: View {
                             ForEach(ReminderOption.allCases) { Text($0.label).tag(Int?.some($0.rawValue)) }
                         }
                     } footer: {
-                        Text("이 기기에서 알려 드려요. 기본값은 설정 › 캘린더에서 바꿀 수 있어요.")
+                        Text("이 기기에서 알려 드려요. 기본값은 설정 › 알림에서 바꿀 수 있어요.")
                     }
                     .listRowBackground(Theme.surface)
                 }

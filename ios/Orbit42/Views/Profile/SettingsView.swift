@@ -176,7 +176,7 @@ struct SettingsView: View {
             NavigationLink {
                 NotificationPrefsView()
             } label: {
-                menuRow(icon: "bell", title: "알림 설정")
+                menuRow(icon: "bell", title: "알림")
             }
             .accessibilityIdentifier("settings.notifications")
 

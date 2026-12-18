@@ -27,7 +27,7 @@ struct GoogleNotifyPrompt: ViewModifier {
                     AppSettings.shared.markAskedGoogleNotify()
                 }
             } message: {
-                Text("구글 캘린더 앱에서도 울릴 수 있어 기본으로 꺼 두었어요. '중요함'과 일정마다 고른 알림은 이 설정과 상관없이 울려요. 나중에 프로필 › 내 캘린더 › 알림에서 바꿀 수 있어요.")
+                Text("구글 캘린더 앱에서도 울릴 수 있어 기본으로 꺼 두었어요. '중요함'과 일정마다 고른 알림은 이 설정과 상관없이 울려요. 나중에 설정 › 알림에서 바꿀 수 있어요.")
             }
     }
 
