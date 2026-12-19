@@ -37,7 +37,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
         MARKETING_VERSION: "1.12.0"
-        CURRENT_PROJECT_VERSION: 65
+        CURRENT_PROJECT_VERSION: 66
         ENABLE_PREVIEWS: YES
     info:
       path: Orbit42/Info.plist
@@ -99,7 +99,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
         MARKETING_VERSION: "1.12.0"
-        CURRENT_PROJECT_VERSION: 65
+        CURRENT_PROJECT_VERSION: 66
         SKIP_INSTALL: YES
     info:
       path: Orbit42Widget/Info.plist
