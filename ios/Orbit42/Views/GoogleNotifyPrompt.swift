@@ -14,7 +14,7 @@ struct GoogleNotifyPrompt: ViewModifier {
             .onReceive(NotificationCenter.default.publisher(for: Self.googleConnected)) { _ in
                 if shouldAsk { showing = true }
             }
-            .alert("구글 일정도 이 앱에서 알릴까요?", isPresented: $showing) {
+            .alert("Google 일정도 이 앱에서 알릴까요?", isPresented: $showing) {
                 Button("켜기") {
                     AppSettings.shared.markAskedGoogleNotify()
                     AppSettings.shared.setNotifyGoogleEvents(true)
@@ -27,7 +27,7 @@ struct GoogleNotifyPrompt: ViewModifier {
                     AppSettings.shared.markAskedGoogleNotify()
                 }
             } message: {
-                Text("구글 캘린더 앱에서도 울릴 수 있어 기본으로 꺼 두었어요. '중요함'과 일정마다 고른 알림은 이 설정과 상관없이 울려요. 나중에 설정 › 알림에서 바꿀 수 있어요.")
+                Text("Google 캘린더 앱에서도 울릴 수 있어 기본으로 꺼 두었어요. '중요함'과 일정마다 고른 알림은 이 설정과 상관없이 울려요. 나중에 설정 › 알림에서 바꿀 수 있어요.")
             }
     }
 

@@ -311,7 +311,7 @@ struct ReminderSettingsSections: View {
                 set: { on in settings.setNotifyOrbitEvents(on); changed(turnedOn: on) }
             ))
             .tint(Theme.accent)
-            Toggle("구글 일정도 알림", isOn: Binding(
+            Toggle("Google 일정도 알림", isOn: Binding(
                 get: { settings.notifyGoogleEvents },
                 set: { on in settings.setNotifyGoogleEvents(on); changed(turnedOn: on) }
             ))
