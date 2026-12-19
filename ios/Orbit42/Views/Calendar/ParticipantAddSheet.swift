@@ -113,7 +113,7 @@ struct ParticipantAddSheet: View {
                             }
                     } footer: {
                         Text(isGoogle
-                             ? "구글 캘린더 일정이라 구글이 초대 메일을 보내요. orbit42 사용자를 태그해도 그 사람의 이메일로 구글 초대가 가요."
+                             ? "Google 캘린더 일정이라 Google이 초대 메일을 보내요. orbit42 사용자를 태그해도 그 사람의 이메일로 Google 초대가 가요."
                              : "가입자는 알림과 메일로, 비가입자는 초대 메일로 알려드려요.")
                     }
                     .listRowBackground(Theme.surface)
@@ -124,7 +124,7 @@ struct ParticipantAddSheet: View {
                                 invite(email: trimmed)
                             } label: {
                                 HStack {
-                                    Label(isGoogle ? "\(trimmed) 구글 초대" : "\(trimmed) 이메일로 초대",
+                                    Label(isGoogle ? "\(trimmed) Google 초대" : "\(trimmed) 이메일로 초대",
                                           systemImage: "envelope")
                                         .foregroundStyle(Theme.accentText)
                                         .lineLimit(1)
@@ -242,7 +242,7 @@ struct ParticipantAddSheet: View {
                 Button("취소", role: .cancel) {}
                 Button("초대 보내기") { submit(pending) }
             } message: { _ in
-                Text("구글 캘린더 초대 메일도 함께 보내 드려요.")
+                Text("Google 캘린더 초대 메일도 함께 보내 드려요.")
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

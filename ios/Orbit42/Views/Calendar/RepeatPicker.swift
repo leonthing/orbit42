@@ -292,7 +292,7 @@ struct RecurrenceScopeDialog: ViewModifier {
             Button("취소", role: .cancel) {}
         } message: {
             if isGoogle {
-                Text(allowThis ? "이후 모두는 구글 캘린더 앱에서 해 주세요." : "반복 규칙을 바꾸면 모든 회차에 적용돼요. 이후 모두는 구글 캘린더 앱에서 해 주세요.")
+                Text(allowThis ? "이후 모두는 Google 캘린더 앱에서 해 주세요." : "반복 규칙을 바꾸면 모든 회차에 적용돼요. 이후 모두는 Google 캘린더 앱에서 해 주세요.")
             } else if !allowThis {
                 Text("반복 규칙을 바꾸면 이 일정만은 고를 수 없어요.")
             }

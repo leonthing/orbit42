@@ -145,7 +145,7 @@ struct PeopleOrbitSection: View {
                     .font(.headline)
                     .foregroundStyle(Theme.primaryText)
             }
-            Text("구글·기기 캘린더 일정에 함께 있던 사람의 이름과 이메일만 읽어, 자주 만난 사람을 제안해 드려요. 상대에게는 아무것도 보내지 않고, 언제든 끌 수 있어요.")
+            Text("Google·기기 캘린더 일정에 함께 있던 사람의 이름과 이메일만 읽어, 자주 만난 사람을 제안해 드려요. 상대에게는 아무것도 보내지 않고, 언제든 끌 수 있어요.")
                 .font(.footnote)
                 .foregroundStyle(Theme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)

@@ -15,7 +15,7 @@ final class GettingStartedState {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .google: return "구글 캘린더 연결하기"
+            case .google: return "Google 캘린더 연결하기"
             case .event: return "첫 일정 만들기"
             case .link: return "예약 링크 만들기"
             }

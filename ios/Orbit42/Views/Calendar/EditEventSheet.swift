@@ -137,7 +137,7 @@ struct EditEventSheet: View {
                             Text("반복 일정은 다른 캘린더로 옮길 수 없어요.")
                                 .foregroundStyle(Theme.secondaryText)
                         } else if !blockedCalendarIds.isEmpty {
-                            Text("참석자가 있는 구글 일정은 구글 캘린더 안에서만 옮길 수 있어요.")
+                            Text("참석자가 있는 Google 일정은 Google 캘린더 안에서만 옮길 수 있어요.")
                                 .foregroundStyle(Theme.secondaryText)
                         } else if selectedCalendarId != event.calendarId {
                             Text("저장하면 일정이 선택한 캘린더로 이동해요.")
@@ -196,7 +196,7 @@ struct EditEventSheet: View {
                     RepeatSection(
                         rule: $repeatRule,
                         start: start,
-                        lockedReason: repeatUnsupported ? "이 반복은 앱에서 바꿀 수 없어요. 구글 캘린더 앱에서 바꿔 주세요." : nil
+                        lockedReason: repeatUnsupported ? "이 반복은 앱에서 바꿀 수 없어요. Google 캘린더 앱에서 바꿔 주세요." : nil
                     )
                 }
 
@@ -259,7 +259,7 @@ struct EditEventSheet: View {
                     submit(confirmed)
                 }
             } message: { _ in
-                Text("참석자분들께 구글 캘린더 변경 알림을 보내 드려요.")
+                Text("참석자분들께 Google 캘린더 변경 알림을 보내 드려요.")
             }
             .recurrenceScopeDialog(
                 "반복 일정 고치기",

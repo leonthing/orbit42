@@ -861,7 +861,7 @@ struct DayTimelineView: View {
     /// 끌어서 종일↔시간을 바꿀 수 없는 이유 (nil = 바꿀 수 있음). converting false 면 시간 옮기기 기준(반복은 옮길 수 있다).
     private func lockReason(_ event: CalendarEvent, converting: Bool) -> String? {
         if event.isBooking { return "예약 일정은 예약 화면에서 시간을 바꿀 수 있어요." }
-        if event.isGoogle && !event.isOrganizer { return "다른 분이 만든 구글 일정은 끌어서 바꿀 수 없어요." }
+        if event.isGoogle && !event.isOrganizer { return "다른 분이 만든 Google 일정은 끌어서 바꿀 수 없어요." }
         if !canMove(event) { return "이 일정은 끌어서 바꿀 수 없어요." }
         if calendar.startOfDay(for: event.startAt) != calendar.startOfDay(for: event.effectiveEnd(calendar: calendar)) {
             return event.allDay ? "여러 날에 걸친 종일 일정은 끌어서 바꿀 수 없어요. 상세에서 수정해 주세요." : "여러 날에 걸친 일정은 끌어서 바꿀 수 없어요."

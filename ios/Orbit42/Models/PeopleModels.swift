@@ -217,7 +217,7 @@ enum ContactFormat {
         case "follow": return "팔로우"
         case "booking": return "예약"
         case "participant": return "일정 초대"
-        case "google": return "구글 캘린더"
+        case "google": return "Google 캘린더"
         case "device": return "기기 캘린더"
         default: return "직접 추가"
         }

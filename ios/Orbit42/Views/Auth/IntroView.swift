@@ -30,7 +30,7 @@ struct IntroView: View {
         IntroPage(
             image: "IntroCalendar",
             title: "할 일처럼 체크하는 캘린더",
-            message: "구글 캘린더와 함께, 끝낸 일정은 체크.\n중요한 건 ☆, 끝난 뒤엔 만족도까지."
+            message: "Google 캘린더와 함께, 끝낸 일정은 체크.\n중요한 건 ☆, 끝난 뒤엔 만족도까지."
         ),
         IntroPage(
             image: "IntroWidget",

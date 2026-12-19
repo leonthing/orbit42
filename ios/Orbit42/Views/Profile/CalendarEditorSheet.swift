@@ -39,7 +39,7 @@ struct CalendarEditorSheet: View {
     @State private var showingDeleteConfirm = false
 
     /// 캘린더 삭제 확인 안내 — 목록 밀기와 편집 화면이 같은 문구를 쓴다
-    static let deleteNotice = "이 캘린더에 든 일정도 orbit42에서 함께 지워져요. 구글 캘린더는 그대로예요."
+    static let deleteNotice = "이 캘린더에 든 일정도 orbit42에서 함께 지워져요. Google 캘린더는 그대로예요."
 
     init(mode: Mode, viewModel: CalendarSettingsViewModel) {
         self.mode = mode

@@ -107,7 +107,7 @@ struct IPadCalendarView: View {
             Button("취소", role: .cancel) {}
             Button("바꾸기") { var m = move; m.notify = true; perform(m) }
         } message: { move in
-            Text("\(DayTimelineView.dateTimeLabel(move.toStart, move.toEnd))로 바꿔요. 참석자분들께 구글 캘린더 변경 알림을 보내 드려요.")
+            Text("\(DayTimelineView.dateTimeLabel(move.toStart, move.toEnd))로 바꿔요. 참석자분들께 Google 캘린더 변경 알림을 보내 드려요.")
         }
         .alert(
             "되돌릴까요?",
@@ -117,7 +117,7 @@ struct IPadCalendarView: View {
             Button("취소", role: .cancel) {}
             Button("되돌리기") { revert(move) }
         } message: { move in
-            Text("\(DayTimelineView.dateTimeLabel(move.fromStart, move.fromEnd))로 되돌려요. 참석자분들께 구글 캘린더 변경 알림이 한 번 더 가요.")
+            Text("\(DayTimelineView.dateTimeLabel(move.fromStart, move.fromEnd))로 되돌려요. 참석자분들께 Google 캘린더 변경 알림이 한 번 더 가요.")
         }
         .alert("시간을 바꾸지 못했어요", isPresented: Binding(get: { moveError != nil }, set: { if !$0 { moveError = nil } })) {
             Button("확인", role: .cancel) { moveError = nil }

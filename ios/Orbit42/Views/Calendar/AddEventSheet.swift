@@ -273,7 +273,7 @@ struct AddEventSheet: View {
                 Button("취소", role: .cancel) {}
                 Button("저장하고 초대") { save() }
             } message: {
-                Text("구글 캘린더 초대 메일도 함께 보내 드려요.")
+                Text("Google 캘린더 초대 메일도 함께 보내 드려요.")
             }
         }
     }
@@ -324,7 +324,7 @@ struct AddEventSheet: View {
                 pendingParticipants.isEmpty
                     ? "orbit42 사용자를 태그하거나 이메일로 초대할 수 있어요."
                     : savesToGoogle
-                        ? "일정을 저장하면 \(pendingParticipants.count)명에게 구글 캘린더 초대 메일이 가요."
+                        ? "일정을 저장하면 \(pendingParticipants.count)명에게 Google 캘린더 초대 메일이 가요."
                         : "일정을 저장하면 \(pendingParticipants.count)명에게 초대가 나가요."
             )
         }

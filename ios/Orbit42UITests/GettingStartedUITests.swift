@@ -48,7 +48,7 @@ final class GettingStartedUITests: XCTestCase {
 
         // ① 구글 캘린더 연결 → 시스템 로그인 확인 창까지 (실제 로그인은 하지 않는다)
         app.tabBars.buttons["캘린더"].tap()
-        let google = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "구글 캘린더 연결하기")).firstMatch
+        let google = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Google 캘린더 연결하기")).firstMatch
         XCTAssertTrue(google.waitForExistence(timeout: 10))
         google.tap()
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")

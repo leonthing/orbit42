@@ -1497,8 +1497,8 @@ struct EventDetailSheet: View {
             if !isGuestOfGoogleEvent {
                 Text(event.isGoogle
                      ? (event.isOrganizer
-                        ? "구글 캘린더 일정이라 추가한 사람은 구글 일정 참석자로 들어가고, 구글이 초대 메일을 보내요."
-                        : "구글 캘린더에서 초대받은 일정이라 여기서는 참석자를 보기만 해요.")
+                        ? "Google 캘린더 일정이라 추가한 사람은 Google 일정 참석자로 들어가고, Google이 초대 메일을 보내요."
+                        : "Google 캘린더에서 초대받은 일정이라 여기서는 참석자를 보기만 해요.")
                      : "orbit42 사용자를 태그하거나 이메일로 초대할 수 있어요. 태그하면 상대 캘린더에도 이 일정이 보여요.")
             }
         }
@@ -1581,7 +1581,7 @@ struct EventDetailSheet: View {
     /// 지우기 창의 안내 — 구글 '이후 모두' 없음, 참석자에게 따로 메일을 보내지 않음
     private var deleteNote: String? {
         var lines: [String] = []
-        if isRecurringOwn, event.isGoogle { lines.append("이후 모두는 구글 캘린더 앱에서 해 주세요.") }
+        if isRecurringOwn, event.isGoogle { lines.append("이후 모두는 Google 캘린더 앱에서 해 주세요.") }
         if event.isGoogle, event.attendees.contains(where: { !$0.isSelf }) {
             lines.append("참석자에게 따로 알림 메일은 보내지 않아요.")
         }
