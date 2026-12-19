@@ -26,6 +26,8 @@ struct Orbit42App: App {
                 .tint(Theme.accentText)
                 .onOpenURL { url in router.handle(url: url) }
         }
+        // 넓은 아이패드 캘린더: ⌘⌥0 오른쪽 패널 접기·펴기(12/19)
+        .commands { IPadPanelCommands() }
     }
 }
 

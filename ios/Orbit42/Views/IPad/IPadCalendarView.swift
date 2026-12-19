@@ -7,6 +7,9 @@ struct IPadCalendarView: View {
     @Environment(TabRouter.self) private var router
     @AppStorage("ipadCalendarMode") private var mode = "week"
     @State private var panel: PanelContent = .home
+    /// 오른쪽 패널 접기(Leo 12/19) — 앱을 다시 열어도 그대로. 접어도 패널은 그대로 두고 폭만 0(불러온 예약·할 일·건수를 잃지 않게)
+    @AppStorage("ipadPanelCollapsed") private var panelCollapsed = false
+    @State private var answerCount = 0
     /// 끌어 옮기기(2단계): 참석자 있는 구글 일정은 확인 뒤, 옮긴 뒤엔 되돌리기
     @State private var pendingMove: Move?
     @State private var undoStack: [Move] = []
@@ -53,6 +56,8 @@ struct IPadCalendarView: View {
     var body: some View {
         GeometryReader { geo in
             let panelWidth: CGFloat = geo.size.width >= 1000 ? 360 : 320
+            // 시간표 칸이 좁으면(½ 분할·11" 세로, 패널 펼침) 툴바 단추가 시스템 '…'로 다 숨어 접기 단추까지 안 보인다 → 접기 단추만 두고 나머지는 우리 '⋯' 메뉴로
+            let narrow = geo.size.width - (panelCollapsed ? 0 : panelWidth) < 520
             HStack(spacing: 0) {
                 Group {
                     if mode == "week" {
@@ -60,30 +65,39 @@ struct IPadCalendarView: View {
                             WeekGridView(
                                 viewModel: viewModel,
                                 selectedEventId: selectedEventId,
-                                onOpen: { panel = .event($0) },
-                                onAdd: { panel = .add($0) },
+                                onOpen: { openPanel(.event($0)) },
+                                onAdd: { openPanel(.add($0)) },
                                 onMonthMode: { mode = "calendar" },
                                 canMove: Self.canMove(_:in:),
                                 onMove: { e, s, en in request(Move(event: e, fromStart: e.startAt, fromEnd: e.endAt, toStart: s, toEnd: en)) },
                                 canUndo: !undoStack.isEmpty,
-                                onUndo: undo
+                                onUndo: undo,
+                                panelToggle: panelToggle(narrow: narrow)
                             )
                         }
                     } else {
                         CalendarView(
                             viewModel: viewModel,
-                            onOpen: { panel = .event($0) },
-                            onAdd: { panel = .add($0) },
-                            onWeekMode: { mode = "week" }
+                            onOpen: { openPanel(.event($0)) },
+                            onAdd: { openPanel(.add($0)) },
+                            onWeekMode: { mode = "week" },
+                            panelToggle: panelToggle(narrow: narrow)
                         )
                     }
                 }
                 .frame(maxWidth: .infinity)
-                Divider()
-                IPadSidePanel(viewModel: viewModel, content: $panel)
+                if !panelCollapsed { Divider() }
+                IPadSidePanel(viewModel: viewModel, content: $panel, answerCount: $answerCount)
                     .frame(width: panelWidth)
+                    .frame(width: panelCollapsed ? 0 : panelWidth, alignment: .leading)
+                    .clipped()
+                    .allowsHitTesting(!panelCollapsed)
+                    .accessibilityHidden(panelCollapsed)
             }
         }
+        // ⌘⌥0 오른쪽 패널 접기·펴기 — 앱 메뉴 명령(IPadPanelCommands)으로. 화면 안 단추에 달면 일정 상세가 열려 있을 때
+        // 키가 거기서 막혀 안 먹었다(12/19 실측). 메뉴 명령은 이 화면이 떠 있을 때만 켜진다.
+        .focusedSceneValue(\.ipadPanelToggle, PanelCommand(collapsed: panelCollapsed, toggle: togglePanel))
         .overlay(alignment: .bottom) {
             if let toast {
                 HStack(spacing: 14) {
@@ -127,7 +141,7 @@ struct IPadCalendarView: View {
             viewModel.select(date: request.date)
             Task {
                 await viewModel.loadDisplayedMonth()
-                if let e = viewModel.events(on: request.date).first(where: { $0.id == request.eventId }) { panel = .event(e) }
+                if let e = viewModel.events(on: request.date).first(where: { $0.id == request.eventId }) { openPanel(.event(e)) }
                 router.calendarEventRequest = nil
             }
         }
@@ -140,6 +154,20 @@ struct IPadCalendarView: View {
 }
 
 extension IPadCalendarView {
+    private func panelToggle(narrow: Bool) -> PanelToggle {
+        PanelToggle(collapsed: panelCollapsed, count: answerCount, narrow: narrow, toggle: togglePanel)
+    }
+
+    private func togglePanel() {
+        withAnimation(.snappy(duration: 0.25)) { panelCollapsed.toggle() }
+    }
+
+    /// 일정 열기·만들기 — 패널이 접혀 있으면 펴서 보여 준다(누르고 아무 반응이 없지 않게)
+    private func openPanel(_ content: PanelContent) {
+        panel = content
+        if panelCollapsed { withAnimation(.snappy(duration: 0.25)) { panelCollapsed = false } }
+    }
+
     /// 하루 보기와 같은 규칙 — 초대·예약 일정, 남이 주최한 구글 일정, 보기 전용 캘린더는 끌 수 없다
     static func canMove(_ event: CalendarEvent, in calendars: [CalendarInfo]) -> Bool {
         if event.isInvite || event.isBooking || event.allDay { return false }
@@ -221,6 +249,7 @@ struct WeekGridView: View {
     var onMove: (CalendarEvent, Date, Date) -> Void = { _, _, _ in }
     var canUndo = false
     var onUndo: () -> Void = {}
+    var panelToggle: PanelToggle?
 
     /// 끄는 중인 일정 — 옮기기(꾹 눌러 끌기) 또는 길이(아래 끝 끌기)
     private struct DragInfo { let id: String; var dx: CGFloat; var dy: CGFloat; let resize: Bool }
@@ -269,6 +298,22 @@ struct WeekGridView: View {
                     .keyboardShortcut(.rightArrow, modifiers: .command)
                     .accessibilityLabel("다음 주")
             }
+            if let panelToggle, panelToggle.narrow {
+                // 좁은 칸 — 접기 단추 + ⋯(일정 추가·되돌리기·월·하루 보기). ⌘N·⌘Z 는 아래 숨은 단추로
+                // 한 항목(HStack)으로 묶어야 시스템이 둘을 갈라 접기 단추만 '…'로 보내지 않는다
+                ToolbarItem(placement: .topBarTrailing) {
+                    HStack(spacing: 14) {
+                        Menu {
+                            Button("일정 추가", systemImage: "plus") { onAdd(nil) }
+                            Button("되돌리기", systemImage: "arrow.uturn.backward", action: onUndo).disabled(!canUndo)
+                            Button("월·하루 보기", systemImage: "calendar", action: onMonthMode)
+                        } label: { Image(systemName: "ellipsis") }
+                        .accessibilityLabel("더 보기")
+                        .accessibilityIdentifier("ipad.more")
+                        PanelToggleButton(toggle: panelToggle)
+                    }
+                }
+            } else {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(action: onUndo) { Image(systemName: "arrow.uturn.backward") }
                     .keyboardShortcut("z", modifiers: .command)
@@ -286,6 +331,19 @@ struct WeekGridView: View {
                     .keyboardShortcut("n", modifiers: .command)
                     .accessibilityLabel("일정 추가")
                     .accessibilityIdentifier("ipad.addEvent")
+            }
+            if let panelToggle {
+                ToolbarItem(placement: .topBarTrailing) { PanelToggleButton(toggle: panelToggle) }
+            }
+            }
+        }
+        .background {
+            if panelToggle?.narrow == true {
+                Group {
+                    Button("") { onAdd(nil) }.keyboardShortcut("n", modifiers: .command)
+                    Button("", action: onUndo).keyboardShortcut("z", modifiers: .command).disabled(!canUndo)
+                }
+                .opacity(0).accessibilityHidden(true)
             }
         }
         .task(id: days.first) {
@@ -672,5 +730,70 @@ struct WeekGridView: View {
         flush()
         items = result
         return items
+    }
+}
+
+// MARK: - 오른쪽 패널 접기·펴기 단추(12/19)
+
+struct PanelToggle {
+    let collapsed: Bool
+    /// '지금 답해야 할 것' 건수 — 접혀 있을 때만 단추에 표시, 0이면 숨김
+    let count: Int
+    /// 시간표 칸이 좁음 — 툴바는 접기 단추 + '⋯' 메뉴만
+    var narrow = false
+    let toggle: () -> Void
+}
+
+struct PanelToggleButton: View {
+    let toggle: PanelToggle
+
+    var body: some View {
+        Button(action: toggle.toggle) {
+            Image(systemName: "sidebar.right")
+                .overlay(alignment: .topTrailing) {
+                    if toggle.collapsed && toggle.count > 0 {
+                        Text(toggle.count > 99 ? "99+" : "\(toggle.count)")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 4)
+                            .frame(minWidth: 16, minHeight: 16)
+                            .background(Color.red, in: Capsule())
+                            .offset(x: 10, y: -8)
+                            .accessibilityIdentifier("ipad.panelToggle.badge")
+                    }
+                }
+        }
+        .accessibilityLabel(toggle.collapsed ? "오른쪽 패널 펴기" : "오른쪽 패널 접기")
+        .accessibilityValue(toggle.collapsed && toggle.count > 0 ? "답해야 할 것 \(toggle.count)개" : "")
+        .accessibilityIdentifier("ipad.panelToggle")
+    }
+}
+
+// MARK: - ⌘⌥0 — 앱 메뉴 명령(아이패드 메뉴 막대·⌘ 길게 누르기 목록에도 보인다)
+
+struct PanelCommand {
+    let collapsed: Bool
+    let toggle: () -> Void
+}
+
+private struct PanelCommandKey: FocusedValueKey { typealias Value = PanelCommand }
+
+extension FocusedValues {
+    /// 넓은 아이패드 캘린더가 떠 있을 때만 값이 있다
+    var ipadPanelToggle: PanelCommand? {
+        get { self[PanelCommandKey.self] }
+        set { self[PanelCommandKey.self] = newValue }
+    }
+}
+
+struct IPadPanelCommands: Commands {
+    @FocusedValue(\.ipadPanelToggle) private var panel
+
+    var body: some Commands {
+        CommandGroup(after: .sidebar) {
+            Button(panel?.collapsed == true ? "오른쪽 패널 펴기" : "오른쪽 패널 접기") { panel?.toggle() }
+                .keyboardShortcut("0", modifiers: [.command, .option])
+                .disabled(panel == nil)
+        }
     }
 }

@@ -5,6 +5,8 @@ import SwiftUI
 struct IPadSidePanel: View {
     let viewModel: CalendarViewModel
     @Binding var content: IPadCalendarView.PanelContent
+    /// '지금 답해야 할 것' 건수 — 패널을 접었을 때 툴바 단추에 작은 숫자로(12/19)
+    var answerCount: Binding<Int> = .constant(0)
     @Environment(TabRouter.self) private var router
     @State private var bookings = BookingsViewModel()
     @State private var todos: [TodoItem] = []
@@ -59,6 +61,7 @@ struct IPadSidePanel: View {
                 content = .home
             }
         }
+        .onChange(of: answerItems.count, initial: true) { _, n in answerCount.wrappedValue = n }
         .accessibilityIdentifier("ipad.panel")
     }
 

@@ -10,12 +10,15 @@ struct CalendarView: View {
     private let onOpenOverride: ((CalendarEvent) -> Void)?
     private let onAddOverride: ((Date?) -> Void)?
     private let onWeekMode: (() -> Void)?
+    /// 넓은 아이패드: 오른쪽 패널 접기·펴기(12/19). 아이폰은 nil
+    private let panelToggle: PanelToggle?
 
-    init(viewModel: CalendarViewModel? = nil, onOpen: ((CalendarEvent) -> Void)? = nil, onAdd: ((Date?) -> Void)? = nil, onWeekMode: (() -> Void)? = nil) {
+    init(viewModel: CalendarViewModel? = nil, onOpen: ((CalendarEvent) -> Void)? = nil, onAdd: ((Date?) -> Void)? = nil, onWeekMode: (() -> Void)? = nil, panelToggle: PanelToggle? = nil) {
         _viewModel = State(initialValue: viewModel ?? CalendarViewModel())
         onOpenOverride = onOpen
         onAddOverride = onAdd
         self.onWeekMode = onWeekMode
+        self.panelToggle = panelToggle
     }
 
     private func open(_ event: CalendarEvent) {
@@ -301,6 +304,26 @@ struct CalendarView: View {
                 }
                 .font(.subheadline.weight(.medium))
             }
+            if let panelToggle, panelToggle.narrow {
+                // 넓은 아이패드 좁은 칸(½ 분할 등) — 접기 단추 + ⋯ 메뉴만(그대로 두면 시스템 '…'에 접기 단추까지 숨는다, 12/19 실측)
+                // 한 항목(HStack)으로 묶어야 시스템이 둘을 갈라 접기 단추만 '…'로 보내지 않는다
+                ToolbarItem(placement: .topBarTrailing) {
+                    HStack(spacing: 14) {
+                        Menu {
+                            Button("일정 추가", systemImage: "plus") { add(nil) }
+                            Button(scheduleViewMode == .day ? "월 보기" : "하루 보기", systemImage: scheduleViewMode == .day ? "calendar" : "calendar.day.timeline.left") {
+                                withAnimation { scheduleViewMode = scheduleViewMode == .day ? .month : .day }
+                            }
+                            if let onWeekMode { Button("주간 보기", systemImage: "rectangle.split.3x1", action: onWeekMode) }
+                            if DmStore.shared.open { Button("할 일", systemImage: "checklist") { showingTodos = true } }
+                            calendarFilterMenu
+                        } label: { Image(systemName: "ellipsis") }
+                        .accessibilityLabel("더 보기")
+                        .accessibilityIdentifier("ipad.more")
+                        PanelToggleButton(toggle: panelToggle)
+                    }
+                }
+            } else {
             ToolbarItem(placement: .topBarTrailing) {
                 calendarFilterMenu
             }
@@ -339,6 +362,10 @@ struct CalendarView: View {
                     Image(systemName: "plus")
                 }
                 .accessibilityLabel("일정 추가")
+            }
+            if let panelToggle {
+                ToolbarItem(placement: .topBarTrailing) { PanelToggleButton(toggle: panelToggle) }
+            }
             }
         }
     }

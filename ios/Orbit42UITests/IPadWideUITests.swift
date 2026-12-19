@@ -23,6 +23,16 @@ final class IPadWideUITests: XCTestCase {
         return app
     }
 
+    /// 툴바 단추 — 시간표 칸이 좁으면(11" 세로 등, 패널 펼침) '⋯' 메뉴 안에 있다(12/19)
+    private func tapTool(_ app: XCUIApplication, _ id: String, _ menuLabel: String) {
+        let b = app.buttons[id]
+        if b.exists && b.isHittable { b.tap(); return }
+        let more = app.buttons["ipad.more"]
+        XCTAssertTrue(more.waitForExistence(timeout: 3), "\(id) 도 ⋯ 도 없음")
+        more.tap(); sleep(1)
+        app.buttons[menuLabel].firstMatch.tap()
+    }
+
     private func run(_ o: UIDeviceOrientation, _ tag: String) throws {
         let app = try browse(o)
         XCTAssertTrue(app.otherElements["ipad.weekGrid"].waitForExistence(timeout: 15) || app.scrollViews.firstMatch.waitForExistence(timeout: 5), "주간 시간표")
@@ -34,10 +44,10 @@ final class IPadWideUITests: XCTestCase {
         if let ev = evs.allElementsBoundByIndex.first(where: { $0.isHittable }) { ev.tap() }
         XCTAssertTrue(app.otherElements["ipad.panel.event"].waitForExistence(timeout: 5) || app.navigationBars["일정"].waitForExistence(timeout: 3), "일정 상세가 패널에")
         sleep(1); shot("\(tag)_2_일정상세_패널")
-        app.buttons["ipad.addEvent"].tap(); sleep(2); shot("\(tag)_3_새일정_패널")
+        tapTool(app, "ipad.addEvent", "일정 추가"); sleep(2); shot("\(tag)_3_새일정_패널")
         app.buttons["취소"].firstMatch.tap(); sleep(1)
-        app.buttons["ipad.monthMode"].tap(); sleep(2); shot("\(tag)_4_월보기")
-        app.buttons["ipad.weekMode"].tap(); sleep(1)
+        tapTool(app, "ipad.monthMode", "월·하루 보기"); sleep(2); shot("\(tag)_4_월보기")
+        tapTool(app, "ipad.weekMode", "주간 보기"); sleep(1)
         app.buttons["ipad.sidebar.bookings"].tap(); sleep(3)
         let card = app.staticTexts["커피챗 30분"].firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 8)); card.tap(); sleep(3)
